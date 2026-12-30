@@ -3,206 +3,141 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Kaviro Studio — Games, AI Tools, Mobile & SMM</title>
-<meta name="description" content="Kaviro Studio by Sergei Guskov (Estonia): 40 browser games, AI agents, mobile development iOS/Android, SMM and Reels RU/EN. Live demos and project packages inside.">
-<link rel="icon" href="logo.jpg">
+<title>Kaviro Studio — Crafting Digital Excellence</title>
+<meta name="description" content="Kaviro Studio is an independent studio from Estonia crafting browser games, AI tools, short films and design. 85 games built, 60 playable live, live demos and selected work.">
+<link rel="icon" type="image/png" href="favicon.png">
+<meta name="theme-color" content="#f7f3ea">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://kavirostudio.com/">
+<meta property="og:title" content="Kaviro Studio — Crafting Digital Excellence">
+<meta property="og:description" content="Independent studio from Estonia: games, AI tools, film and design. Play the work, don't just read about it.">
+<meta property="og:image" content="https://kavirostudio.com/logo-light.jpg">
+<meta property="og:url" content="https://kavirostudio.com/">
+<meta property="og:type" content="website">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Kaviro Studio","slogan":"Crafting Digital Excellence","founder":{"@type":"Person","name":"Sergei Guskov"},"address":{"@type":"PostalAddress","addressCountry":"EE"},"email":"info@kavirostudio.com","url":"https://kavirostudio.com/","sameAs":["https://github.com/kavirostudio-create","https://www.youtube.com/@KaviroStudioShorts","https://x.com/KaviroStudio","https://kavirostudio.itch.io/"]}</script>
 <style>
-:root{--bg:#0b0d10;--card:#14181e;--line:#262c35;--txt:#e8eaed;--mut:#9aa3ad;--gold:#c9a45c;--silver:#cfd6dd}
+:root{--ivory:#f7f3ea;--paper:#fffdf7;--ink:#1c1e22;--mut:#6d6a61;--gold:#8a6420;--gold2:#d4af5f;--silver:#5f686f;--line:#e3dcc9;--dark:#14161a}
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:var(--bg);color:var(--txt);font:16px/1.6 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
-a{color:var(--gold);text-decoration:none}a:hover{text-decoration:underline}
-.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
-header{padding:64px 0 40px;text-align:center;background:radial-gradient(700px 320px at 50% -60px,rgba(201,164,92,.18),transparent)}
-header img.logo{width:150px;height:150px;border-radius:28px;border:1px solid var(--line)}
-h1{font-size:42px;letter-spacing:.5px;margin:22px 0 6px}
-h1 .gold{color:var(--gold)}
-.tag{color:var(--silver);font-style:italic}
-.sub{color:var(--mut);max-width:640px;margin:16px auto 0}
-.cta{margin-top:26px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
-.btn{display:inline-block;padding:12px 22px;border-radius:12px;border:1px solid var(--gold);color:var(--gold);font-weight:600}
-.btn.fill{background:var(--gold);color:#14100a}
-.btn:hover{text-decoration:none;opacity:.88}
-section{padding:44px 0}
-h2{font-size:27px;margin-bottom:6px}h2 .gold{color:var(--gold)}
-.lead{color:var(--mut);margin-bottom:24px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:16px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px}
-.card h3{font-size:19px;margin-bottom:8px}
-.card p,.card li{color:var(--mut);font-size:15px}
-.card ul{padding-left:18px;margin-top:8px}
-.price{font-size:26px;color:var(--gold);font-weight:700;margin:10px 0 2px}
-.price small{font-size:14px;color:var(--mut);font-weight:400}
-.demo{display:block}
-.demo .badge{display:inline-block;font-size:12px;color:#14100a;background:var(--gold);border-radius:20px;padding:2px 10px;font-weight:700;margin-bottom:10px}
-.about{display:flex;gap:24px;align-items:center;flex-wrap:wrap}
-.about img{width:140px;height:140px;border-radius:50%;border:2px solid var(--gold);object-fit:cover}
-.about div{flex:1;min-width:260px;color:var(--mut)}
-footer{border-top:1px solid var(--line);padding:30px 0 44px;color:var(--mut);text-align:center;font-size:15px}
-.lang{color:var(--mut);font-size:14px;margin-top:10px}
-.stats{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:30px}
-.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 22px;min-width:140px}
-.stat b{display:block;font-size:30px;color:var(--gold)}
-.stat span{color:var(--mut);font-size:13px}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
-.chip{border:1px solid var(--line);background:var(--card);border-radius:20px;padding:5px 12px;font-size:13px;color:var(--silver)}
-.chip:hover{border-color:var(--gold);text-decoration:none}
-.status{display:inline-block;font-size:11px;letter-spacing:.6px;border:1px solid var(--gold);color:var(--gold);border-radius:20px;padding:2px 9px;font-weight:700;margin-bottom:10px}
-.status.mut{border-color:var(--line);color:var(--mut)}
+html{scroll-behavior:smooth}
+body{background:var(--ivory);color:var(--ink);font:17px/1.65 Georgia,'Times New Roman',serif}
+a{color:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+nav{position:sticky;top:0;z-index:10;background:rgba(247,243,234,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;height:64px;font-family:-apple-system,'Segoe UI',sans-serif}
+.brand{display:flex;gap:12px;align-items:center;font-weight:700;letter-spacing:.14em;font-size:14px;text-decoration:none}
+.brand img{width:40px;height:40px;border-radius:50%;object-fit:cover}
+.links{display:flex;gap:26px;font-size:14px}
+.links a{text-decoration:none;color:var(--mut)} .links a:hover{color:var(--gold)}
+.hero{text-align:center;padding:44px 0 48px;background:radial-gradient(720px 340px at 50% -40px,rgba(212,175,95,.28),transparent)}
+.hero img{width:min(240px,58vw);height:auto;border-radius:24px;box-shadow:0 24px 60px rgba(60,50,20,.18)}
+h1{font-size:clamp(38px,6vw,68px);line-height:1.05;font-weight:500;letter-spacing:.01em;margin:36px auto 14px;max-width:820px}
+h1 em{color:var(--gold);font-style:italic}
+.lede{color:var(--mut);max-width:640px;margin:0 auto;font-size:19px}
+.cta{margin-top:30px;display:flex;gap:14px;justify-content:center;flex-wrap:wrap;font-family:-apple-system,sans-serif}
+.btn{display:inline-block;padding:13px 26px;border-radius:999px;text-decoration:none;font-size:15px;font-weight:600}
+.btn.solid{background:var(--dark);color:#f3e9d2}.btn.solid:hover{background:#000}
+.btn.ghost{border:1px solid #c9bd9c;color:var(--ink)}.btn.ghost:hover{border-color:var(--gold);color:var(--gold)}
+.stats{display:flex;justify-content:center;gap:clamp(24px,6vw,72px);flex-wrap:wrap;padding:34px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);text-align:center}
+.stats b{display:block;font-size:34px;font-weight:500;color:var(--gold)}
+.stats span{font-family:-apple-system,sans-serif;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--mut)}
+section{padding:72px 0 8px}
+.kicker{font-family:-apple-system,sans-serif;font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--gold);margin-bottom:10px}
+h2{font-size:clamp(28px,4vw,42px);font-weight:500;margin-bottom:12px}
+.intro{color:var(--mut);max-width:680px;margin-bottom:34px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:28px;transition:transform .25s,box-shadow .25s}
+.card:hover{transform:translateY(-4px);box-shadow:0 18px 40px rgba(60,50,20,.12)}
+.card .tag{font-family:-apple-system,sans-serif;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--silver)}
+.card h3{font-size:24px;font-weight:500;margin:8px 0}
+.card p{color:var(--mut);font-size:16px}
+.card a.more{display:inline-block;margin-top:16px;font-family:-apple-system,sans-serif;font-size:14px;font-weight:600;color:var(--gold);text-decoration:none}
+.dark{background:var(--dark);color:#ece5d3;border-radius:28px;padding:clamp(32px,6vw,64px);margin-top:72px}
+.dark .intro{color:#b7b0a0}.dark h2{color:#fff}
+.dark .grid .card{background:#1d2026;border-color:#2c3038}.dark .card p{color:#a9a294}
+.about{display:grid;grid-template-columns:200px 1fr;gap:36px;align-items:start}
+.about img{width:200px;height:200px;border-radius:24px;object-fit:cover}
+footer{margin-top:80px;border-top:1px solid var(--line);padding:44px 0 56px;text-align:center;color:var(--mut)}
+footer .social{display:flex;gap:22px;justify-content:center;flex-wrap:wrap;margin:16px 0;font-family:-apple-system,sans-serif;font-size:14px}
+footer a{color:var(--gold);text-decoration:none}
+@media(max-width:640px){.links{gap:16px;font-size:13px}.links a:nth-child(3){display:none}.brand{letter-spacing:.08em}.about{grid-template-columns:1fr}.about img{width:140px;height:140px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 </style>
 </head>
 <body>
-<header><div class="wrap">
-<img class="logo" src="logo.jpg" alt="Kaviro Studio logo">
-<h1>Kaviro <span class="gold">Studio</span></h1>
-<p class="tag">Crafting Digital Excellence</p>
-<p class="sub">SMM &amp; Reels/TikTok scripts, carousels and short video in Russian and English — plus mobile development (iOS/Android) and AI-assisted tools. Based in Estonia, working worldwide.</p>
+<nav><div class="wrap">
+<a class="brand" href="#"><img src="logo-nav.jpg" width="40" height="40" alt="">KAVIRO STUDIO</a>
+<div class="links"><a href="#work">Work</a><a href="#games">Games</a><a href="#studio">Studio</a><a href="#contact">Contact</a></div>
+</div></nav>
+
+<header class="hero"><div class="wrap">
+<img src="logo-hero.jpg" width="240" height="240" fetchpriority="high" alt="Kaviro Studio — silver and gold KS emblem">
+<h1>Games, film &amp; AI tools, crafted like <em>jewellery</em>.</h1>
+<p class="lede">Kaviro Studio is an independent studio from Estonia. We build playable things — and we would rather you press play than read promises.</p>
 <div class="cta">
-<a class="btn fill" href="https://freelancehunt.com/freelancer/KaviroStudio.html">Hire me on Freelancehunt</a>
-<a class="btn" href="#games">Play 40 games</a>
-<a class="btn" href="#tracks">Project tracks</a>
-</div>
-<p class="lang">Работаю на русском и английском · RU / EN</p>
-<div class="stats">
-<div class="stat"><b>40</b><span>browser games live</span></div>
-<div class="stat"><b>20+</b><span>project tracks</span></div>
-<div class="stat"><b>10</b><span>submitted / in review</span></div>
-<div class="stat"><b>52/52</b><span>game tests green</span></div>
+<a class="btn solid" href="https://kavirostudio-create.github.io/kaviro-games/">Play the arcade</a>
+<a class="btn ghost" href="#work">Selected work</a>
 </div>
 </div></header>
 
-<section><div class="wrap">
-<h2>What I <span class="gold">do</span></h2>
-<p class="lead">Fixed price per format, source files included, 2 revision rounds. Drafts are AI-assisted and every slide and frame is checked manually before delivery.</p>
+<div class="wrap"><div class="stats">
+<div><b>85</b><span>Browser games built</span></div>
+<div><b>60</b><span>Games live in arcade</span></div>
+<div><b>4</b><span>Short films</span></div>
+<div><b>10</b><span>Interactive stories</span></div>
+</div></div>
+
+<main class="wrap">
+<section id="work">
+<p class="kicker">Selected work</p>
+<h2>Playable, watchable, verifiable.</h2>
+<p class="intro">Every project below opens live. No mockups pretending to be products.</p>
 <div class="grid">
-<div class="card"><h3>📱 SMM &amp; short video</h3>
-<p>Content for Instagram &amp; TikTok end to end: ideas, scripts, design, subtitles.</p>
-<ul><li>Reels/TikTok scripts: 2-second hook, on-screen text, editor brief, CTA</li>
-<li>Carousels up to 10 slides with 4:5 / 1:1 / 9:16 adaptations</li>
-<li>Posts, covers, content plans</li></ul></div>
-<div class="card"><h3>💻 Mobile development</h3>
-<p>iOS and Android apps — from idea and prototype to a working build.</p>
-<ul><li>Native mobile development</li>
-<li>Prototypes and MVPs, fast</li>
-<li>API integrations and automation</li></ul></div>
-<div class="card"><h3>🤖 AI tools &amp; agents</h3>
-<p>Practical AI assistants that do real work — search, scoring, drafting — with a human approval step before anything is sent or paid.</p>
-<ul><li>Personal agents and workflows</li>
-<li>Data pipelines and dashboards</li>
-<li>Honest, test-covered code</li></ul></div>
-</div></div></section>
+<article class="card"><p class="tag">AI agent tool</p><h3>Second Shift</h3><p>An agent that works the night shift: hunts paid tasks and hackathons, prices them by expected value, prepares the packet — and stops for human approval.</p><a class="more" href="https://second-shift-captq.sprites.app">Open live demo →</a></article>
+<article class="card"><p class="tag">Game</p><h3>Prism Arena 3D</h3><p>Race the beam: rotate prisms, mix red, green and blue light, and light the crystal in its exact colour before the AI does.</p><a class="more" href="https://kavirostudio-create.github.io/prism-arena-3d/">Play in browser →</a></article>
+<article class="card"><p class="tag">Mobile · Health</p><h3>Next Set Coach</h3><p>A calm training companion that decides your next set from the last one — no spreadsheets, no noise.</p><a class="more" href="https://next-set-coach-captq.sprites.app">Open live demo →</a></article>
+<article class="card"><p class="tag">Puzzle game</p><h3>Prism Drift</h3><p>Drift through colour. A small, tactile puzzle about light, momentum and restraint.</p><a class="more" href="https://prism-drift-captq.sprites.app">Play in browser →</a></article>
+<article class="card"><p class="tag">Interactive fiction</p><h3>Ten branching stories</h3><p>A lighthouse keeper, a night train to Tallinn, a professor mole — stories where the reader chooses, and the plot answers.</p><a class="more" href="#contact">Ask for the collection →</a></article>
+<article class="card"><p class="tag">Short film</p><h3>Four short films</h3><p>The Lighthouse Keeper, Paper Crane, Hands Mend the Night and Medusa Salon — AI-assisted shorts, disclosed as such.</p><a class="more" href="#contact">Currently in festival submission →</a></article>
+</div>
+</section>
 
-
-<section id="games"><div class="wrap">
-<h2>Kaviro <span class="gold">Games — 40 live</span></h2>
-<p class="lead">Forty small browser games in deliberately different styles — puzzles, arcade, strategy, words, racing, trading and more. No installs, no ads, phone and desktop. Logic in testable modules, 52/52 tests green.</p>
-<div class="cta" style="justify-content:flex-start;margin:0 0 8px"><a class="btn fill" href="https://kavirostudio-create.github.io/kaviro-games/">Open the arcade</a></div>
-<div class="chips">
-<a class="chip" href="https://kavirostudio-create.github.io/kaviro-games/harbor-dodge/">Harbor Dodge</a>
-<a class="chip" href="https://kavirostudio-create.github.io/kaviro-games/color-flood/">Color Flood</a>
-<a class="chip" href="https://kavirostudio-create.github.io/kaviro-games/signal/">Signal</a>
-<a class="chip" href="https://kavirostudio-create.github.io/kaviro-games/echo-pads/">Echo Pads</a>
-<a class="chip" href="https://kavirostudio-create.github.io/kaviro-games/orbit-slingshot/">Orbit Slingshot</a>
-<a class="chip" href="https://kavirostudio-create.github.io/kaviro-games/lantern-stack/">Lantern Stack</a>
-<a class="chip" href="https://kavirostudio-create.github.io/kaviro-games/word-bloom/">Word Bloom</a>
-<a class="chip" href="https://kavirostudio-create.github.io/kaviro-games/four-in-a-row/">Four in a Row</a>
-<a class="chip" href="https://kavirostudio-create.github.io/kaviro-games/lantern-maze/">Lantern Maze</a>
-<a class="chip" href="https://kavirostudio-create.github.io/kaviro-games/brick-garden/">Brick Garden</a>
-<a class="chip" href="https://kavirostudio-create.github.io/kaviro-games/rhythm-lanes/">Rhythm Lanes</a>
-<a class="chip" href="https://kavirostudio-create.github.io/kaviro-games/pebble-field/">Pebble Field</a>
-<a class="chip" href="https://kavirostudio-create.github.io/kaviro-games/tile-merge/">Tile Merge</a>
-<a class="chip" href="https://kavirostudio-create.github.io/kaviro-games/stepping-stones/">Stepping Stones</a>
-<a class="chip" href="https://kavirostudio-create.github.io/kaviro-games/card-duel/">Card Duel</a>
-<a class="chip" href="https://kavirostudio-create.github.io/kaviro-games/paper-snake/">Paper Snake</a>
-<a class="chip" href="https://kavirostudio-create.github.io/kaviro-games/gem-rows/">Gem Rows</a>
-<a class="chip" href="https://kavirostudio-create.github.io/kaviro-games/dice-garden/">Dice Garden</a>
-<a class="chip" href="https://kavirostudio-create.github.io/kaviro-games/atlas-quiz/">Atlas Quiz</a>
-<a class="chip" href="https://kavirostudio-create.github.io/kaviro-games/quiet-sudoku/">Quiet Sudoku</a>
-<a class="chip" href="https://kavirostudio-create.github.io/kaviro-games/marble-drop/">Marble Drop</a>
-<a class="chip" href="https://kavirostudio-create.github.io/kaviro-games/cipher-garden/">Cipher Garden</a>
-<a class="chip" href="https://kavirostudio-create.github.io/kaviro-games/lantern-defense/">Lantern Defense</a>
-<a class="chip" href="https://kavirostudio-create.github.io/kaviro-games/velvet-pairs/">Velvet Pairs</a>
-<a class="chip" href="https://kavirostudio-create.github.io/kaviro-games/tile-slide/">Tile Slide</a>
-<a class="chip" href="https://kavirostudio-create.github.io/kaviro-games/lantern-grid/">Lantern Grid</a>
-<a class="chip" href="https://kavirostudio-create.github.io/kaviro-games/ember-words/">Ember Words</a>
-<a class="chip" href="https://kavirostudio-create.github.io/kaviro-games/velvet-pong/">Velvet Pong</a>
-<a class="chip" href="https://kavirostudio-create.github.io/kaviro-games/marble-cross/">Marble Cross</a>
-<a class="chip" href="https://kavirostudio-create.github.io/kaviro-games/starfall-defender/">Starfall Defender</a>
-<a class="chip" href="https://kavirostudio-create.github.io/kaviro-games/crown-reversi/">Crown Reversi</a>
-<a class="chip" href="https://kavirostudio-create.github.io/kaviro-games/royal-blackjack/">Royal Blackjack</a>
-<a class="chip" href="https://kavirostudio-create.github.io/kaviro-games/platinum-blocks/">Platinum Blocks</a>
-<a class="chip" href="https://kavirostudio-create.github.io/kaviro-games/clockwork-cogs/">Clockwork Cogs</a>
-<a class="chip" href="https://kavirostudio-create.github.io/kaviro-games/pearl-dive/">Pearl Dive</a>
-<a class="chip" href="https://kavirostudio-create.github.io/kaviro-games/ivory-dominoes/">Ivory Dominoes</a>
-<a class="chip" href="https://kavirostudio-create.github.io/kaviro-games/crystal-pegs/">Crystal Pegs</a>
-<a class="chip" href="https://kavirostudio-create.github.io/kaviro-games/copper-racer/">Copper Racer</a>
-<a class="chip" href="https://kavirostudio-create.github.io/kaviro-games/silk-trader/">Silk Trader</a>
-<a class="chip" href="https://kavirostudio-create.github.io/kaviro-games/golden-roulette/">Golden Roulette</a>
+<section id="games"><div class="dark">
+<p class="kicker">The arcade</p>
+<h2>60 small games live. 85 built. One rule: fun in ten seconds.</h2>
+<p class="intro">Mancala in bronze, poker in emerald, air hockey in platinum — a cabinet of tactile miniatures, the live sixty are playable instantly in the browser, no install, no account — the rest are rolling out.</p>
+<div class="cta" style="justify-content:flex-start;margin-top:6px">
+<a class="btn solid" style="background:var(--gold2);color:#1c1e22" href="https://kavirostudio-create.github.io/kaviro-games/">Enter the arcade</a>
+<a class="btn ghost" style="color:#ece5d3;border-color:#4a4f58" href="https://kavirostudio.itch.io/">itch.io page</a>
 </div>
 </div></section>
 
-<section id="demos"><div class="wrap">
-<h2>Live <span class="gold">demos</span></h2>
-<p class="lead">Real, running projects — click and try them, no sign-up needed.</p>
-<div class="grid">
-<a class="card demo" href="https://second-shift-captq.sprites.app"><span class="badge">AI AGENT</span>
-<h3>Second Shift</h3><p>A personal agent that hunts paid tasks and hackathons, scores them by expected value and prepares submission packages — stopping at a human approval queue. Built for the Fly.io Hack-mas.</p></a>
-<a class="card demo" href="https://next-set-coach-captq.sprites.app"><span class="badge">HEALTH / DATA</span>
-<h3>Next Set Coach</h3><p>Strength-training coach on Hevy data: plateau detection, push:pull balance, fatigue guard — every recommendation backed by evidence numbers.</p></a>
-<a class="card demo" href="https://prism-drift-captq.sprites.app"><span class="badge">GAME</span>
-<h3>Prism Drift</h3><p>A browser puzzle game: rotate prisms, blend light through RGB gems and hit the crystal with the exact colour. 10 solver-verified levels, procedural sound.</p></a>
-<a class="card demo" href="https://kavirostudio-create.github.io/prism-arena/"><span class="badge">GAME / VIDEO</span>
-<h3>Prism Arena</h3><p>Colour-blending arena game with a 96-second demo video and an AI showcase write-up, prepared for the Cloud9 × JetBrains track.</p></a>
-<a class="card demo" href="https://kavirostudio-create.github.io/prism-arena-3d/"><span class="badge">3D GAME</span>
-<h3>Prism Arena 3D</h3><p>The arena rebuilt in 3D with generated GLB assets and a 75-second build-in-public video for the Meshy track.</p></a>
-<a class="card demo" href="https://kavirostudio-create.github.io/second-shift-agent/"><span class="badge">AGENT SITE</span>
-<h3>Second Shift Agent</h3><p>Public agent page for the Open Agentic Web track — what the agent does, how approval works, and how to reach it.</p></a>
-<a class="card demo" href="https://github.com/kavirostudio-create/stellar-shift"><span class="badge">BLOCKCHAIN</span>
-<h3>Stellar Shift</h3><p>Task-payment agent on Stellar testnet: real testnet transactions with memos, submitted to Stellar Hacks and in review.</p></a>
-</div></div></section>
-
-
-<section id="tracks"><div class="wrap">
-<h2>Project <span class="gold">tracks &amp; packages</span></h2>
-<p class="lead">One studio, many parallel attempts — and where the rules allow, several deliberately different entries per contest instead of one. Statuses as of 29 December 2026; AI assistance is disclosed in every submission.</p>
-<div class="grid">
-<div class="card"><span class="status">SUBMITTED · IN REVIEW</span><h3>Bytex — DoraHacks</h3><p>Indicator, Bitget sandbox strategy, strategy package and run report: 3 pull requests + report issue, build under review.</p></div>
-<div class="card"><span class="status">SUBMITTED · IN REVIEW</span><h3>Stellar Shift — Stellar Hacks</h3><p>Agent paying for tasks on Stellar testnet (two verified transactions), submitted and in review.</p></div>
-<div class="card"><span class="status">IN REVIEW</span><h3>AsyncAPI open source</h3><p>Three pull requests across website, studio and modelina repositories, awaiting maintainer review.</p></div>
-<div class="card"><span class="status">READY TO SUBMIT</span><h3>Second Shift — Fly.io Hack-mas</h3><p>Live demo, public repo, 12 tests and a finished submission text; posting on 31 December.</p></div>
-<div class="card"><span class="status">READY</span><h3>Prism Drift — Chroma Awards</h3><p>Playable puzzle, 45-second gameplay video and category package (Puzzle &amp; Strategy).</p></div>
-<div class="card"><span class="status">READY</span><h3>Next Set Coach — Hevy</h3><p>Training coach demo, screenshots and final submission text.</p></div>
-<div class="card"><span class="status">READY</span><h3>Prism Arena — Cloud9 / Meshy</h3><p>2D and 3D builds, demo and build-in-public videos, AI showcase notes.</p></div>
-<div class="card"><span class="status">READY</span><h3>Second Shift Agent — Open Agentic Web</h3><p>Agent site deployed, submission package and video script ready.</p></div>
-<div class="card"><span class="status">READY · 10 STORIES</span><h3>Qynari Story</h3><p>Ten different short stories — lighthouse, generals, colour thieves, night trains — ready to publish.</p></div>
-<div class="card"><span class="status">READY · 5 DESIGNS</span><h3>Polkadot Coin Design</h3><p>Five final hyperrealistic coin designs in noble metals, checked down to 64 px.</p></div>
-<div class="card"><span class="status">READY · POSTERS</span><h3>Calabria · UNBLOCKED · Kunstoevers · Eurovision Bulgaria</h3><p>Poster packages in several styles each: Medusa film posters, eight “Ownership” posters, four Kunstoevers A3 posters and three Eurovision Bulgaria CMYK posters, all signed by Kaviro Studio.</p></div>
-<div class="card"><span class="status">APPLICATION READY</span><h3>DavosAI · Cascade · Topview · PicLumen</h3><p>Application and film concepts prepared: Second Shift for DavosAI, a lighthouse-keeper film for Cascade, colour-thief shorts for Topview and PicLumen.</p></div>
-<div class="card"><span class="status mut">IN PROGRESS</span><h3>Game jams &amp; builds</h3><p>Prism Duel fighter, Red Planet Protein, LabelLens (VisionPsy), DepthGuard (Elysium), Tripothon chapter, Pi Next apps and a PICO spatial plan.</p></div>
-<div class="card"><span class="status mut">PROFILES</span><h3>Where to find the studio</h3><p>Freelancehunt, Contra, DoraHacks, GitHub, Bluesky and Discord — one official dark KS logo everywhere.</p></div>
-</div></div></section>
-
-<section><div class="wrap">
-<h2>Content <span class="gold">pricing</span></h2>
-<p class="lead">Same prices as my Freelancehunt profile. Deals run through Freelancehunt Safe escrow: you reserve the budget and pay after acceptance. EUR projects preferred.</p>
-<div class="grid">
-<div class="card"><h3>Static post</h3><p class="price">$8</p><p>Post + adaptations 4:5 / 1:1 / 9:16.</p></div>
-<div class="card"><h3>Carousel</h3><p class="price">$18</p><p>Up to 10 slides: structure, text, layout.</p></div>
-<div class="card"><h3>Reels / TikTok</h3><p class="price">$30</p><p>Up to 90 seconds, turnkey: script, editing, graphics, subtitles.</p></div>
-<div class="card"><h3>Script + brief</h3><p class="price">$12</p><p>Script and editor brief only, no editing.</p></div>
-<div class="card"><h3>Monthly SMM</h3><p class="price">from $300<small>/mo</small></p><p>1 Instagram + TikTok cross-posting: ideas, scripts, captions, pinned posts, comments.</p></div>
-<div class="card"><h3>Mobile / AI project</h3><p class="price">by quote</p><p>Scoped after a short brief — prototype first, then build.</p></div>
-</div></div></section>
-
-<section><div class="wrap">
-<h2>About</h2>
+<section id="studio">
+<p class="kicker">The studio</p>
+<h2>Small studio, high finish.</h2>
 <div class="about">
-<img src="sergei.jpg" alt="Sergei Guskov">
-<div><p><strong style="color:var(--txt)">Sergei Guskov</strong> — mobile developer (iOS/Android) from Estonia, founder of Kaviro Studio. I build AI-assisted apps, open-source tools and social content, and I ship working demos instead of slide decks. Prices are fixed for 3 months for regular clients.</p></div>
-</div></div></section>
+<img src="sergei.jpg" width="200" height="200" loading="lazy" alt="Sergei Guskov, founder of Kaviro Studio">
+<div>
+<p class="intro" style="margin-bottom:14px">Kaviro Studio was founded by <strong>Sergei Guskov</strong> in Estonia. The studio works across browser games, mobile apps (iOS &amp; Android), AI agent tools, short film and design — with one standard borrowed from the emblem above: silver, gold, and nothing that looks cheap.</p>
+<p class="intro">We prototype fast, test honestly, disclose AI where it is used, and ship work people can actually open, play and judge.</p>
+</div></div>
+</section>
+</main>
 
-<footer><div class="wrap">
-<p>Contact: <a href="https://freelancehunt.com/freelancer/KaviroStudio.html">Freelancehunt — KaviroStudio</a> · <a href="https://contra.com/sergei_guskov_nn7xvd99">Contra</a> · <a href="https://dorahacks.io/builder/kavirostudio">DoraHacks</a> · <a href="https://bsky.app/profile/serheo.bsky.social">Bluesky @serheo</a> · Discord: <strong>kavirostudio_51399</strong> · GitHub: <a href="https://github.com/kavirostudio-create">kavirostudio-create</a></p>
-<p style="margin-top:8px">© 2026 Kaviro Studio · Estonia · Updated 29 December 2026</p>
+<footer id="contact"><div class="wrap">
+<p class="kicker">Contact</p>
+<h2 style="margin-bottom:6px">Let's craft something excellent.</h2>
+<p><a href="mailto:info@kavirostudio.com">info@kavirostudio.com</a> · <a href="mailto:hello@kavirostudio.com">hello@kavirostudio.com</a> · <a href="mailto:kavirostudio@gmail.com">kavirostudio@gmail.com</a></p>
+<div class="social">
+<a href="https://github.com/kavirostudio-create">GitHub</a>
+<a href="https://www.youtube.com/@KaviroStudioShorts">YouTube</a>
+<a href="https://x.com/KaviroStudio">X</a>
+<a href="https://kavirostudio.itch.io/">itch.io</a>
+<a href="https://devpost.com/kavirostudio">Devpost</a>
+<a href="https://www.linkedin.com/in/sergei-guskov-43a555459/">LinkedIn</a>
+<a href="https://contra.com/sergei_guskov_nn7xvd99">Contra</a>
+</div>
+<p>© 2026 Kaviro Studio · Estonia · Crafting Digital Excellence</p>
 </div></footer>
 </body>
 </html>
