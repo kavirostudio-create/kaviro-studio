@@ -8,6 +8,7 @@
   var featuredSection = document.getElementById("featured-section");
   var search = document.getElementById("search");
   var chips = document.getElementById("category-chips");
+  var categorySelect = document.getElementById("category-select");
   var favouritesToggle = document.getElementById("favourites-toggle");
   var resultCount = document.getElementById("result-count");
   var empty = document.getElementById("empty");
@@ -89,12 +90,37 @@
     featuredGrid.innerHTML = featured.map(function (game) { return cardHtml(game, true); }).join("");
   }
 
+  // Built once: chips and the select are never re-rendered, so a
+  // focused filter control keeps focus. refresh() only syncs state.
   function renderCategories() {
     var categories = ["All"].concat(Array.from(new Set(games.map(function (game) { return game.category; }))));
     chips.innerHTML = categories.map(function (category) {
       return '<button class="chip" type="button" data-category="' + escapeHtml(category) + '" aria-pressed="' +
         String(category === activeCategory) + '">' + escapeHtml(category) + "</button>";
     }).join("");
+    if (categorySelect) {
+      categorySelect.innerHTML = categories.map(function (category) {
+        return '<option value="' + escapeHtml(category) + '"' +
+          (category === activeCategory ? " selected" : "") + ">" +
+          escapeHtml(category === "All" ? "All categories" : category) + "</option>";
+      }).join("");
+      categorySelect.value = activeCategory;
+    }
+  }
+
+  function syncCategoryControls() {
+    if (categorySelect) categorySelect.value = activeCategory;
+    var buttons = chips.querySelectorAll("[data-category]");
+    for (var i = 0; i < buttons.length; i++) {
+      buttons[i].setAttribute("aria-pressed",
+        String(buttons[i].getAttribute("data-category") === activeCategory));
+    }
+  }
+
+  function focusElement(el) {
+    if (!el) return false;
+    try { el.focus({ preventScroll: true }); } catch (error) { el.focus(); }
+    return document.activeElement === el;
   }
 
   function matches(game, query) {
@@ -112,13 +138,14 @@
     empty.hidden = visibleGames.length !== 0;
     gameGrid.hidden = visibleGames.length === 0;
     featuredSection.hidden = Boolean(query || activeCategory !== "All" || favouritesOnly);
+    surprise.disabled = visibleGames.length === 0;
     resultCount.textContent = visibleGames.length === games.length
       ? games.length + " games, ready to play"
       : visibleGames.length + " of " + games.length + " games";
   }
 
   function refresh() {
-    renderCategories();
+    syncCategoryControls();
     renderFeatured();
     renderGames();
     favouritesToggle.setAttribute("aria-pressed", String(favouritesOnly));
@@ -128,10 +155,23 @@
     var favouriteButton = event.target.closest("[data-favourite]");
     if (favouriteButton) {
       var slug = favouriteButton.getAttribute("data-favourite");
+      var grid = favouriteButton.closest("#featured-grid") ? featuredGrid : gameGrid;
+      var starsBefore = grid.querySelectorAll("[data-favourite]");
+      var index = Array.prototype.indexOf.call(starsBefore, favouriteButton);
       if (favourites.has(slug)) favourites.delete(slug);
       else favourites.add(slug);
       saveFavourites();
       refresh();
+      // Cards are re-rendered, so put focus back: same game if it is
+      // still listed, otherwise the star that took its place (e.g.
+      // un-starring while "Favourites" is on), otherwise the toggle.
+      var stars = grid.querySelectorAll("[data-favourite]");
+      var target = null;
+      for (var i = 0; i < stars.length; i++) {
+        if (stars[i].getAttribute("data-favourite") === slug) { target = stars[i]; break; }
+      }
+      if (!target && stars.length) target = stars[Math.min(Math.max(index, 0), stars.length - 1)];
+      if (!target || !focusElement(target)) focusElement(favouritesToggle);
       return;
     }
 
@@ -143,6 +183,12 @@
   });
 
   search.addEventListener("input", renderGames);
+  if (categorySelect) {
+    categorySelect.addEventListener("change", function () {
+      activeCategory = categorySelect.value;
+      refresh();
+    });
+  }
   favouritesToggle.addEventListener("click", function () {
     favouritesOnly = !favouritesOnly;
     refresh();
@@ -155,9 +201,8 @@
     search.focus();
   });
   surprise.addEventListener("click", function () {
-    var pool = visibleGames.length ? visibleGames : games;
-    if (!pool.length) return;
-    var game = pool[Math.floor(Math.random() * pool.length)];
+    if (!visibleGames.length) return;
+    var game = visibleGames[Math.floor(Math.random() * visibleGames.length)];
     window.location.href = gameUrl(game);
   });
   document.addEventListener("keydown", function (event) {
@@ -167,5 +212,6 @@
     }
   });
 
+  renderCategories();
   refresh();
 })();

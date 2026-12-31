@@ -35,26 +35,15 @@
     <p class="lede">Arcade, logic, board games, cards, words and tactile miniatures in bronze, emerald, platinum and gold. No installs, no ads — pick one and press play.</p>
     <div class="hero-actions">
       <button class="button primary" id="surprise" type="button">Surprise me</button>
-      <a class="button ghost" href="#games">Browse all games</a>
+      <a class="button ghost" href="#games">Search &amp; filter</a>
     </div>
-  </section>
-
-  <section id="featured-section" aria-labelledby="featured-title">
-    <div class="section-head">
-      <div>
-        <p class="kicker">Start here</p>
-        <h2 id="featured-title">Featured games</h2>
-      </div>
-      <p>Six strong first plays, chosen for variety — not popularity statistics.</p>
-    </div>
-    <div class="featured-grid" id="featured-grid"></div>
   </section>
 
   <section id="games" aria-labelledby="all-title">
     <div class="section-head">
       <div>
         <p class="kicker">Full cabinet</p>
-        <h2 id="all-title">All games</h2>
+        <h2 id="all-title">Find a game</h2>
       </div>
       <p id="result-count" role="status" aria-live="polite"></p>
     </div>
@@ -64,10 +53,26 @@
         <span>Search games</span>
         <input id="search" type="search" placeholder="Try “poker”, “knight” or “words”" autocomplete="off">
       </label>
+      <label class="category-select">
+        <span>Genre</span>
+        <select id="category-select" aria-label="Filter by genre"></select>
+      </label>
       <div class="chips" id="category-chips" aria-label="Filter by category"></div>
       <button class="chip favourite-toggle" id="favourites-toggle" type="button" aria-pressed="false">★ Favourites</button>
     </div>
 
+    <section id="featured-section" aria-labelledby="featured-title">
+      <div class="section-head">
+        <div>
+          <p class="kicker">Start here</p>
+          <h2 id="featured-title">Featured games</h2>
+        </div>
+        <p>Six strong first plays, chosen for variety — not popularity statistics.</p>
+      </div>
+      <div class="featured-grid" id="featured-grid"></div>
+    </section>
+
+    <h2 class="results-heading">All games</h2>
     <div class="grid" id="game-grid"></div>
     <div class="empty" id="empty" hidden>
       <h3>No games match that search.</h3>

@@ -82,9 +82,9 @@
     .hero-grid{display:grid;grid-template-columns:minmax(0,1.02fr) minmax(420px,.98fr);gap:clamp(36px,5vw,72px);align-items:center}
     .hero h1{margin:0;font-size:clamp(48px,6.2vw,82px);line-height:.98;max-width:680px}
     .hero h1 em{color:var(--gold);font-style:italic}
-    .lede{max-width:620px;margin:26px 0 0;color:var(--muted);font-size:clamp(18px,2vw,21px);line-height:1.55}
+    .lede{max-width:620px;margin:26px 0 0;color:var(--muted);font-size:clamp(19px,2.1vw,22px);line-height:1.55}
     .lede strong{color:var(--ink)}
-    .hero-actions{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:32px}
+    .hero-actions{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:22px}
     .btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:13px 24px;border-radius:999px;text-decoration:none;font-weight:800;font-size:15px;line-height:1.2;transition:transform .18s ease,background .18s ease,border-color .18s ease}
     .btn:hover{transform:translateY(-2px)}
     .btn-primary{background:var(--ink);color:#fff8e8;box-shadow:0 14px 34px rgba(23,26,31,.20)}
@@ -103,8 +103,8 @@
     .demo-count{color:#c9cede;font-size:14px;font-weight:700;white-space:nowrap}
     .demo-meta{position:relative;z-index:2;display:flex;justify-content:space-between;gap:16px;padding:18px 28px 0;font-size:12px;font-weight:850;letter-spacing:.16em;text-transform:uppercase}
     .demo-meta span:first-child{color:#e8c979}.demo-meta span:last-child{color:#c9cede;letter-spacing:.04em;text-transform:none;font-size:14px}
-    .demo-stage{position:relative;z-index:1;margin:4px 18px 0;min-height:292px}
-    .demo-svg{width:100%;height:auto;overflow:visible}
+    .demo-stage{position:relative;z-index:1;margin:4px 18px 0;min-height:0;aspect-ratio:16/9}
+    .demo-svg{display:block;width:100%;height:100%;overflow:visible}
     .beam{fill:none;stroke-linecap:round;stroke-linejoin:round}
     .beam-main{stroke:#f8fbff;stroke-width:7;filter:drop-shadow(0 0 9px rgba(145,211,255,.95))}
     .beam-colour{stroke-width:5;opacity:.95}
@@ -115,9 +115,9 @@
     .crystal{fill:#252d47;stroke:#aeb9d4;stroke-width:2;transition:fill .35s ease,filter .35s ease}
     .demo-panel.is-solved .crystal{fill:#ffd95e;stroke:#fff2b8;filter:drop-shadow(0 0 18px rgba(255,217,94,.95))}
     .prism-button{position:absolute;z-index:3;left:84.375%;top:50%;width:76px;height:76px;transform:translate(-50%,-50%);border:2px solid rgba(232,201,121,.9);border-radius:50%;background:rgba(11,16,32,.58);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-    .prism-button::before{content:"";position:absolute;left:50%;top:50%;width:48px;height:8px;border-radius:999px;background:#fff;box-shadow:0 0 14px rgba(255,255,255,.85);transform:translate(-50%,-50%) rotate(45deg);transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+    .prism-button::before{content:"";position:absolute;left:50%;top:50%;width:48px;height:8px;border-radius:999px;background:#fff;box-shadow:0 0 14px rgba(255,255,255,.85);transform:translate(-50%,-50%) rotate(-45deg);transition:transform .45s cubic-bezier(.2,.8,.2,1)}
     .prism-button:hover{background:rgba(35,45,76,.78)}
-    .demo-panel.is-solved .prism-button::before{transform:translate(-50%,-50%) rotate(-45deg)}
+    .demo-panel.is-solved .prism-button::before{transform:translate(-50%,-50%) rotate(45deg)}
     .demo-foot{align-items:flex-start;border-top:1px solid rgba(244,236,217,.16);min-height:104px}
     .demo-status{margin:2px 0 0;font-size:16px;line-height:1.45;color:#f4ecd9}
     .demo-actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;opacity:0;visibility:hidden;transform:translateY(6px);transition:opacity .3s ease,transform .3s ease,visibility .3s}
@@ -141,7 +141,7 @@
     .card-media{position:relative;aspect-ratio:16/10;overflow:hidden;background:var(--dark)}
     .card-media img{width:100%;height:100%;object-fit:cover;transition:transform .45s ease}
     .work-card:hover .card-media img{transform:scale(1.035)}
-    .status{position:absolute;left:14px;top:14px;padding:6px 10px;border-radius:999px;background:rgba(11,16,32,.82);color:#fff8e8;font-size:11px;font-weight:850;letter-spacing:.1em;text-transform:uppercase;backdrop-filter:blur(8px)}
+    .status-inline{display:inline-block;margin-left:8px;padding:3px 9px;border:1px solid #c8b47f;border-radius:999px;background:#fff8e8;color:var(--gold);font-size:10px;font-weight:850;letter-spacing:.09em;text-transform:uppercase;vertical-align:2px;white-space:nowrap}
     .card-body{display:flex;flex:1;flex-direction:column;padding:24px}
     .card-tag{margin:0 0 8px;color:var(--gold);font-size:11px;font-weight:850;letter-spacing:.16em;text-transform:uppercase}
     .card-body h3{margin:0;font-family:Georgia,"Times New Roman",serif;font-size:29px;font-weight:500;line-height:1.12}
@@ -186,6 +186,10 @@
     .contact-actions{display:flex;flex-direction:column;align-items:flex-start;gap:16px}
     .contact .btn{background:#e8c979;color:#171a1f}
     .email-link{color:#fff8e8;font-weight:800;text-underline-offset:4px}
+    .copy-actions{display:flex;flex-wrap:wrap;gap:10px}
+    .copy-btn{min-height:44px;padding:10px 16px;border:1px solid rgba(244,236,217,.45);border-radius:999px;background:transparent;color:#f7f3ea;font:inherit;font-size:14px;font-weight:800;cursor:pointer}
+    .copy-btn:hover{border-color:#e8c979;color:#e8c979}
+    .copy-feedback{margin:0;min-height:24px;color:#e8c979;font-size:14px;font-weight:700}
     footer{padding:34px 0 46px;color:var(--muted);font-size:14px}
     .footer-grid{display:flex;justify-content:space-between;gap:28px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:28px}
     .footer-links{display:flex;gap:20px;flex-wrap:wrap}
@@ -200,30 +204,31 @@
     }
     @media (max-width:760px){
       .wrap{width:calc(100% - 32px)}
-      .nav{min-height:64px;gap:12px}
-      .brand{font-size:12px;letter-spacing:.1em;gap:9px}
-      .brand img{width:40px;height:40px}
+      .nav{min-height:60px;gap:16px}
+      .brand{font-size:12px;letter-spacing:.09em;gap:9px}
+      .brand span{white-space:nowrap}
+      .brand img{width:38px;height:38px}
       .nav-links{display:none}
-      .mobile-actions{display:flex;align-items:center;gap:8px}
-      .mobile-actions a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;text-decoration:none;font-size:13px;font-weight:850}
-      .mobile-arcade{padding:0 6px;color:#454139}
-      .mobile-discuss{padding:0 14px;border-radius:999px;background:var(--ink);color:#fff8e8}
-      .hero{padding:34px 0 48px}
-      .hero-grid{gap:20px}
-      .hero-copy .eyebrow{margin-bottom:0}
-      .hero h1{font-size:clamp(42px,13vw,58px);line-height:1}
-      .lede{margin-top:0;font-size:17px}
-      .hero-actions{order:3;margin-top:0;display:grid;grid-template-columns:1fr;gap:10px}
-      .hero-actions .btn{width:100%}
-      .proof-line{order:4;margin-top:2px;font-size:13px}
+      .mobile-actions{display:flex;align-items:center;gap:6px;flex:none}
+      .mobile-actions a{display:inline-flex;align-items:center;justify-content:center;min-height:42px;text-decoration:none;font-size:13px;font-weight:850;white-space:nowrap}
+      .mobile-arcade{padding:0 4px;color:#454139}
+      .mobile-discuss{padding:0 13px;border-radius:999px;background:var(--ink);color:#fff8e8}
+      .hero{padding:26px 0 42px}
+      .hero-grid{gap:16px}
       .hero-copy{display:contents}
-      .hero-copy .eyebrow,.hero-copy h1,.hero-copy .lede{grid-column:1}
+      .hero-copy .eyebrow,.hero-copy h1,.hero-copy .lede{grid-column:1;order:1}
+      .hero-copy .eyebrow{margin-bottom:8px}
+      .hero h1{font-size:clamp(38px,11.5vw,54px);line-height:1}
+      .lede{margin-top:12px;font-size:16px;line-height:1.5}
       .demo-shell{order:2}
-      .demo-head,.demo-foot{padding:20px}
-      .demo-meta{padding:16px 20px 0}
-      .demo-stage{margin-inline:8px;min-height:0}
+      .hero-actions{order:3;margin-top:0;display:flex;gap:10px}
+      .hero-actions .btn{flex:1 1 160px;min-height:48px}
+      .proof-line{order:4;margin-top:0;font-size:13px}
+      .demo-head,.demo-foot{padding:18px 20px}
+      .demo-meta{padding:14px 20px 0}
+      .demo-stage{margin-inline:10px;min-height:0}
       .prism-button{width:64px;height:64px}
-      .demo-foot{flex-direction:column;min-height:132px}
+      .demo-foot{flex-direction:column;gap:12px;min-height:0}
       .demo-actions{justify-content:flex-start;width:100%}
       .demo-actions a{flex:1 1 150px}
       .stats-grid{grid-template-columns:repeat(2,1fr)}
@@ -233,15 +238,51 @@
       .studio-card{grid-template-columns:1fr}
       .studio-card img{width:168px}
       section{padding:64px 0}
+      .copy-actions{width:100%}
+      .copy-btn{flex:1 1 140px}
+    }
+    /* Small / short first screen (incl. 320x568): headline, prices,
+       the one-move demo and its Continue button share the viewport. */
+    @media (max-width:480px), (max-width:760px) and (max-height:640px){
+      .nav{min-height:54px;gap:12px}
+      .brand{font-size:11px;letter-spacing:.07em;gap:8px}
+      .brand img{width:34px;height:34px}
+      .mobile-actions a{min-height:40px;font-size:12.5px}
+      .mobile-arcade{padding:0 2px}
+      .mobile-discuss{padding:0 11px}
+      .hero{padding:16px 0 30px}
+      .hero-grid{gap:12px}
+      .hero-copy .eyebrow{margin-bottom:6px;font-size:10px;letter-spacing:.16em}
+      .hero h1{font-size:clamp(33px,10.5vw,42px);line-height:1.02}
+      .lede{margin-top:9px;font-size:15px;line-height:1.45}
+      .demo-head{padding:12px 16px}
+      .demo-title{font-size:24px}
+      .demo-count{font-size:12px}
+      .demo-meta{display:none}
+      .demo-stage{width:min(calc(100% - 64px),330px);margin:2px auto 0}
+      .prism-button{width:58px;height:58px}
+      .prism-button::before{width:42px}
+      .demo-foot{flex-direction:row;align-items:center;gap:12px;padding:12px 16px}
+      .demo-status{flex:1;font-size:14px;line-height:1.35}
+      .demo-actions{width:auto;flex:none}
+      .demo-actions a{flex:none;min-height:42px;padding:9px 14px;font-size:13.5px}
+      .demo-actions .arcade{display:none}
+      .hero-actions .btn{min-height:46px}
     }
     @media (max-width:380px){
-      .brand span{max-width:92px;line-height:1.25}
-      .mobile-discuss{padding-inline:11px}
-      .demo-title{font-size:26px}
-      .demo-status{font-size:15px}
-      .demo-actions a{flex-basis:100%}
       .stat{padding:22px 12px}
       .stat b{font-size:32px}
+    }
+    section[id],.arcade-band[id],.hero[id]{scroll-margin-top:84px}
+    .demo-actions a:focus-visible,.prism-button:focus-visible{outline-color:#fff}
+    .lede a{white-space:nowrap;color:var(--gold);font-weight:800;text-underline-offset:3px}
+    @media (max-width:860px){
+      .nav-links{display:none}
+      .mobile-actions{display:flex;align-items:center;gap:6px;flex:none}
+      .mobile-actions a{display:inline-flex;align-items:center;justify-content:center;min-height:42px;text-decoration:none;font-size:13px;font-weight:850;white-space:nowrap}
+      .mobile-arcade{padding:0 4px;color:#454139}
+      .mobile-discuss{padding:0 13px;border-radius:999px;background:var(--ink);color:#fff8e8}
+      .brand span{white-space:nowrap}
     }
     @media (prefers-reduced-motion:reduce){
       html{scroll-behavior:auto}
@@ -266,7 +307,7 @@
         <a class="nav-cta" href="mailto:info@kavirostudio.com?subject=Project%20enquiry%20-%20Kaviro%20Studio&amp;body=Hello%20Kaviro%20Studio%2C%0A%0AGoal%3A%0APlatform%3A%0ATimeline%3A%0ABudget%20range%3A%0A%0AWhat%20would%20success%20look%20like%3F%0A">Discuss a project</a>
       </nav>
       <div class="mobile-actions" aria-label="Quick actions">
-        <a class="mobile-arcade" href="#arcade">Arcade</a>
+        <a class="mobile-arcade" href="/games/">Arcade</a>
         <a class="mobile-discuss" href="mailto:info@kavirostudio.com?subject=Project%20enquiry%20-%20Kaviro%20Studio&amp;body=Hello%20Kaviro%20Studio%2C%0A%0AGoal%3A%0APlatform%3A%0ATimeline%3A%0ABudget%20range%3A%0A%0AWhat%20would%20success%20look%20like%3F%0A">Discuss</a>
       </div>
     </div>
@@ -277,8 +318,8 @@
       <div class="wrap hero-grid">
         <div class="hero-copy">
           <p class="eyebrow">Independent studio · Estonia</p>
-          <h1 class="serif">Playable browser games &amp; <em>AI tools</em>, made to be tried.</h1>
-          <p class="lede">Kaviro Studio builds <strong>branded mini-games, interactive demos and practical AI prototypes</strong> — plus portfolio websites that show real work. Short films and branching stories are our second craft.</p>
+          <h1 class="serif">Custom browser games &amp; <em>AI tools.</em></h1>
+          <p class="lede">Branded mini-games from <strong>€290</strong>, AI prototypes from <strong>€590</strong> and websites from <strong>€490</strong>. <a href="#services">View services <span aria-hidden="true">→</span></a></p>
           <div class="hero-actions">
             <a class="btn btn-primary" href="mailto:info@kavirostudio.com?subject=Project%20enquiry%20-%20Kaviro%20Studio&amp;body=Hello%20Kaviro%20Studio%2C%0A%0AGoal%3A%0APlatform%3A%0ATimeline%3A%0ABudget%20range%3A%0A%0AWhat%20would%20success%20look%20like%3F%0A">Discuss a project</a>
             <a class="btn btn-secondary" href="https://kavirostudio.com/games/">Explore the arcade <span aria-hidden="true">→</span></a>
@@ -317,9 +358,9 @@
               <button class="prism-button" id="prism-button" type="button" aria-pressed="false" aria-label="Rotate the prism to light the crystal"></button>
             </div>
             <div class="demo-foot">
-              <p class="demo-status" id="demo-status" aria-live="polite">Tap the prism to light the crystal.</p>
+              <p class="demo-status" id="demo-status" aria-live="polite">Tap the gold ring to light the crystal.</p>
               <div class="demo-actions" id="demo-actions">
-                <a class="continue" href="https://prism-drift-captq.sprites.app">Continue to full game</a>
+                <a class="continue" href="https://prism-drift-captq.sprites.app">Play full game</a>
                 <a class="arcade" href="https://kavirostudio.com/games/">Explore the arcade</a>
               </div>
             </div>
@@ -333,7 +374,7 @@
         <div class="stat"><b>85</b><span>Games live</span></div>
         <div class="stat"><b>4</b><span>Short films</span></div>
         <div class="stat"><b>10</b><span>Branching stories</span></div>
-        <div class="stat"><b>1</b><span>Human approval gate</span></div>
+        <div class="stat"><b>4</b><span>Services</span></div>
       </div>
     </div>
 
@@ -344,14 +385,14 @@
             <p class="eyebrow">Selected work</p>
             <h2 class="serif">Open it. Play it. Judge the finish.</h2>
           </div>
-          <p>Live demos are labelled live. Festival films and unpublished stories are labelled honestly, with a visual fragment instead of a pretend launch button.</p>
+          <p>Play a game, try an AI workflow or explore a training report. Film screenings and story previews are available on request.</p>
         </div>
 
         <div class="work-grid">
           <a class="work-card" href="https://prism-drift-captq.sprites.app">
-            <div class="card-media"><img src="assets/prism-drift.jpg" width="960" height="540" loading="lazy" alt="Prism Drift artwork with a beam passing through red and green prisms"><span class="status">Live game</span></div>
+            <div class="card-media"><img src="assets/prism-drift.jpg" width="960" height="540" loading="lazy" alt="Prism Drift artwork with a beam passing through red and green prisms"></div>
             <div class="card-body">
-              <p class="card-tag">Puzzle game</p>
+              <p class="card-tag">Puzzle game<span class="status-inline">Live game</span></p>
               <h3>Prism Drift</h3>
               <p>One beam, ten compact puzzles. Rotate prisms, mix colour and wake each crystal in the exact shade it wants.</p>
               <div class="card-meta">HTML · CSS · JavaScript<br>AI-assisted build, human-tested</div>
@@ -360,20 +401,20 @@
           </a>
 
           <a class="work-card" href="https://second-shift-captq.sprites.app">
-            <div class="card-media"><img src="assets/second-shift.jpg" width="960" height="465" loading="lazy" alt="Second Shift interface showing an approval queue and honest zero-euro scoreboard"><span class="status">Live demo</span></div>
+            <div class="card-media"><img src="assets/second-shift.jpg" width="960" height="465" loading="lazy" alt="Second Shift interface showing an approval queue and honest zero-euro scoreboard"></div>
             <div class="card-body">
-              <p class="card-tag">AI agent tool</p>
+              <p class="card-tag">AI agent tool<span class="status-inline">Live demo</span></p>
               <h3>Second Shift</h3>
-              <p>An agent that hunts paid tasks, prices them by expected value, prepares the packet — then stops for human approval.</p>
-              <div class="card-meta">Python · Fly.io Sprite · GitHub connector<br>AI workflow with a human decision gate</div>
-              <span class="card-action">Open the live demo →</span>
+              <p>Try the scenario: open a task and see what is waiting for human approval before anything is sent.</p>
+              <div class="card-meta">Synthetic demo data — no real tasks or accounts<br>Python · Fly.io Sprite · AI workflow with a human decision gate</div>
+              <span class="card-action">Open the demo scenario →</span>
             </div>
           </a>
 
           <a class="work-card" href="https://kavirostudio-create.github.io/prism-arena-3d/">
-            <div class="card-media"><img src="assets/prism-arena-3d.jpg" width="680" height="425" loading="lazy" alt="Floating crystal from Prism Arena 3D"><span class="status">Live game</span></div>
+            <div class="card-media"><img src="assets/prism-arena-3d.jpg" width="680" height="425" loading="lazy" alt="Floating crystal from Prism Arena 3D"></div>
             <div class="card-body">
-              <p class="card-tag">3D browser game</p>
+              <p class="card-tag">3D browser game<span class="status-inline">Live game</span></p>
               <h3>Prism Arena 3D</h3>
               <p>Race an AI rival across floating islands: bend the beam through RGB gems and light the crystal first.</p>
               <div class="card-meta">Three.js · WebGL · Meshy AI assets<br>AI opponent and disclosed generated assets</div>
@@ -382,20 +423,20 @@
           </a>
 
           <a class="work-card" href="https://next-set-coach-captq.sprites.app">
-            <div class="card-media"><img src="assets/next-set-coach.jpg" width="960" height="600" loading="lazy" alt="Next Set Coach report with training decisions and evidence"><span class="status">Live demo</span></div>
+            <div class="card-media"><img src="assets/next-set-coach.jpg" width="960" height="600" loading="lazy" alt="Next Set Coach report with training decisions and evidence"></div>
             <div class="card-body">
-              <p class="card-tag">Mobile-first prototype</p>
+              <p class="card-tag">Mobile-first prototype<span class="status-inline">Sample report</span></p>
               <h3>Next Set Coach</h3>
-              <p>A calm training companion that explains the next set from the last one — evidence first, spreadsheet noise last.</p>
-              <div class="card-meta">Web prototype · training-data logic<br>Demo uses clearly labelled synthetic history</div>
-              <span class="card-action">Open the live demo →</span>
+              <p>A sample report built from a synthetic 16-week training history — read the decisions and evidence; there are no input fields to fill in.</p>
+              <div class="card-meta">Synthetic 16-week data · no inputs, nothing to enter<br>Web prototype · training-data logic</div>
+              <span class="card-action">View sample report →</span>
             </div>
           </a>
 
           <a class="work-card" href="mailto:info@kavirostudio.com?subject=Kaviro%20Studio%20films%20-%20screening%20request">
-            <div class="card-media"><img src="assets/paper-crane.jpg" width="960" height="540" loading="lazy" alt="Paper crane above miniature rooftops in the short film Paper Crane"><span class="status">Festival submission</span></div>
+            <div class="card-media"><img src="assets/paper-crane.jpg" width="960" height="540" loading="lazy" alt="Paper crane above miniature rooftops in the short film Paper Crane"></div>
             <div class="card-body">
-              <p class="card-tag">Short films · secondary craft</p>
+              <p class="card-tag">Short films · secondary craft<span class="status-inline">Festival submission</span></p>
               <h3>Four short films</h3>
               <p>The Lighthouse Keeper, Paper Crane, Hands Mend the Night and Medusa Salon. Public links wait for festival rules and premiere status.</p>
               <div class="card-meta">AI-assisted image and motion workflow<br>Human edit, sound and festival packaging</div>
@@ -404,9 +445,9 @@
           </a>
 
           <a class="work-card" href="mailto:info@kavirostudio.com?subject=Interactive%20stories%20-%20preview%20request">
-            <div class="card-media"><img src="assets/stories-lighthouse.jpg" width="960" height="540" loading="lazy" alt="Lighthouse artwork for the interactive story The Ferry Is Calling"><span class="status">Preview on request</span></div>
+            <div class="card-media"><img src="assets/stories-lighthouse.jpg" width="960" height="540" loading="lazy" alt="Lighthouse artwork for the interactive story The Ferry Is Calling"></div>
             <div class="card-body">
-              <p class="card-tag">Interactive fiction · secondary craft</p>
+              <p class="card-tag">Interactive fiction · secondary craft<span class="status-inline">Preview on request</span></p>
               <h3>Ten branching stories</h3>
               <p>A lighthouse keeper, a night train to Tallinn and a professor mole — stories where one decision changes the route.</p>
               <div class="card-meta">Branching narrative · illustrated scenes<br>AI-assisted drafting, human structure and QA</div>
@@ -443,8 +484,8 @@
             <span class="service-number">01 · GAMES</span>
             <h3>Branded browser games</h3>
             <p>A compact game for a campaign, event, booth, launch or community moment.</p>
-            <ul><li>One core mechanic, polished hard</li><li>Mobile and desktop browser</li><li>Brand art, score and share flow</li></ul>
-            <div class="price"><b>Pilot mini-game from €290</b><span>Typical pilot: 1–2 weeks after scope</span></div>
+            <ul><li>One core mechanic, polished hard</li><li>Your brand colours and art direction</li><li>Result screen and share flow</li><li>Mobile and desktop browser</li></ul>
+            <div class="price"><b>Pilot mini-game from €290</b><span>Scope above · typical pilot 1–2 weeks · server-side leaderboard, accounts or prizes quoted separately</span></div>
             <a class="service-link" href="mailto:info@kavirostudio.com?subject=Branded%20browser%20game%20-%20Kaviro%20Studio&amp;body=Hello%20Kaviro%20Studio%2C%0A%0AGoal%3A%0APlatform%3A%0ATimeline%3A%0ABudget%20range%3A%0A">Request a game quote →</a>
           </article>
 
@@ -452,8 +493,8 @@
             <span class="service-number">02 · DEMOS &amp; AI</span>
             <h3>Interactive demos &amp; AI prototypes</h3>
             <p>A working proof for an agent, workflow, product idea or sales conversation.</p>
-            <ul><li>Clickable demo, not slideware</li><li>Human approval where it matters</li><li>Clear limits and failure states</li></ul>
-            <div class="price"><b>Prototype from €590</b><span>Typical pilot: 2–4 weeks after scope</span></div>
+            <ul><li>One process or workflow, end to end</li><li>Request in → draft solution out, with human confirmation before anything is sent or applied</li><li>Clickable demo with clear limits and failure states</li></ul>
+            <div class="price"><b>Prototype from €590</b><span>Scope above · typical pilot 2–4 weeks · third-party API usage after the demo is paid by the client or quoted separately</span></div>
             <a class="service-link" href="mailto:info@kavirostudio.com?subject=Interactive%20or%20AI%20prototype%20-%20Kaviro%20Studio&amp;body=Hello%20Kaviro%20Studio%2C%0A%0AGoal%3A%0APlatform%3A%0ATimeline%3A%0ABudget%20range%3A%0A">Request a prototype quote →</a>
           </article>
 
@@ -462,7 +503,7 @@
             <h3>Mobile / web MVP prototypes</h3>
             <p>A focused first version to validate the riskiest assumption before a larger build.</p>
             <ul><li>One user journey, end to end</li><li>Mobile-first interface</li><li>Testable build and next-step brief</li></ul>
-            <div class="price"><b>MVP sprint by fixed quote</b><span>Scope first, then a fixed price</span></div>
+            <div class="price"><b>MVP sprint by fixed quote</b><span>Price and scope are fixed in writing before work starts; changes are re-quoted before they are built</span></div>
             <a class="service-link" href="mailto:info@kavirostudio.com?subject=MVP%20prototype%20-%20Kaviro%20Studio&amp;body=Hello%20Kaviro%20Studio%2C%0A%0AGoal%3A%0APlatform%3A%0ATimeline%3A%0ABudget%20range%3A%0A">Request an MVP quote →</a>
           </article>
 
@@ -470,8 +511,8 @@
             <span class="service-number">04 · WEBSITES</span>
             <h3>Portfolio &amp; product websites</h3>
             <p>A landing, portfolio or product microsite like Kaviro Studio — built around real work people can open, not stock promises.</p>
-            <ul><li>Mobile-first design and real demo sections</li><li>SEO basics, social previews and fast static hosting</li><li>Domain and hosting setup guidance</li></ul>
-            <div class="price"><b>Website pilot from €490</b><span>Typical pilot: 1–2 weeks after scope · complex e-commerce, CMS or ongoing support by separate quote</span></div>
+            <ul><li>One page, up to five sections, in one language</li><li>Mobile-first design, SEO basics and social previews</li><li>One round of revisions</li><li>You provide the texts and photos</li></ul>
+            <div class="price"><b>Website pilot from €490</b><span>Scope above · typical pilot 1–2 weeks · domain and hosting are paid separately (we guide the setup) · e-commerce, CMS or ongoing support by separate quote</span></div>
             <a class="service-link" href="mailto:info@kavirostudio.com?subject=Portfolio%20or%20product%20website%20-%20Kaviro%20Studio&amp;body=Hello%20Kaviro%20Studio%2C%0A%0AGoal%3A%0APlatform%3A%0ATimeline%3A%0ABudget%20range%3A%0A">Request a website quote →</a>
           </article>
         </div>
@@ -530,6 +571,11 @@
           <div class="contact-actions">
             <a class="btn" href="mailto:info@kavirostudio.com?subject=Project%20enquiry%20-%20Kaviro%20Studio&amp;body=Hello%20Kaviro%20Studio%2C%0A%0AGoal%3A%0APlatform%3A%0ATimeline%3A%0ABudget%20range%3A%0A%0AWhat%20would%20success%20look%20like%3F%0A">Discuss a project</a>
             <a class="email-link" href="mailto:info@kavirostudio.com">info@kavirostudio.com</a>
+            <div class="copy-actions">
+              <button class="copy-btn" id="copy-email" type="button">Copy email</button>
+              <button class="copy-btn" id="copy-brief" type="button">Copy brief</button>
+            </div>
+            <p class="copy-feedback" id="copy-feedback" role="status" aria-live="polite"></p>
           </div>
         </div>
       </div>
@@ -569,9 +615,65 @@
         button.setAttribute('aria-pressed', String(solved));
         button.setAttribute('aria-label', solved ? 'Reset the Prism Drift demo' : 'Rotate the prism to light the crystal');
         status.textContent = solved
-          ? 'Crystal lit. That was the whole first move.'
-          : 'Tap the prism to light the crystal.';
+          ? 'Crystal lit!'
+          : 'Tap the gold ring to light the crystal.';
       });
+    }());
+
+    (function () {
+      var feedback = document.getElementById('copy-feedback');
+      var brief = [
+        'Hello Kaviro Studio,',
+        '',
+        'Goal:',
+        'Platform:',
+        'Timeline:',
+        'Budget range:',
+        'For a website — language:',
+        'For a website — number of pages:',
+        '',
+        'What would success look like?'
+      ].join('\n');
+
+      function show(message) {
+        if (feedback) feedback.textContent = message;
+      }
+      function fallbackCopy(text) {
+        var area = document.createElement('textarea');
+        area.value = text;
+        area.setAttribute('readonly', '');
+        area.style.position = 'fixed';
+        area.style.opacity = '0';
+        document.body.appendChild(area);
+        area.select();
+        var ok = false;
+        try { ok = document.execCommand('copy'); } catch (error) { ok = false; }
+        document.body.removeChild(area);
+        return ok;
+      }
+      function copy(text, doneMessage, failMessage) {
+        function done() { show(doneMessage); }
+        function fail() { show(fallbackCopy(text) ? doneMessage : failMessage); }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(done, fail);
+        } else {
+          fail();
+        }
+      }
+      var emailButton = document.getElementById('copy-email');
+      var briefButton = document.getElementById('copy-brief');
+      if (emailButton) {
+        emailButton.addEventListener('click', function () {
+          copy('info@kavirostudio.com', 'Email copied: info@kavirostudio.com',
+            'Copy failed — the email is info@kavirostudio.com');
+        });
+      }
+      if (briefButton) {
+        briefButton.addEventListener('click', function () {
+          copy(brief, 'Brief copied — paste it into your email and fill in the lines.',
+            'Copy failed — send goal, platform, timeline and budget range to info@kavirostudio.com');
+        });
+      }
     }());
   </script>
 </body>

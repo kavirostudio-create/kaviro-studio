@@ -1,4 +1,12 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="canonical" href="https://kavirostudio.com/games/bronze-mancala/">
+<meta name="description" content="Sow bronze seeds, land in your store, capture the opposite pit.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Bronze Mancala | Kaviro Games">
+<meta property="og:description" content="Sow bronze seeds, land in your store, capture the opposite pit.">
+<meta property="og:url" content="https://kavirostudio.com/games/bronze-mancala/">
+<meta property="og:image" content="https://kavirostudio.com/assets/og-image.jpg">
+<meta name="twitter:card" content="summary_large_image">
 <title>Bronze Mancala — Kaviro Games</title><link rel="stylesheet" href="../style.css"><style>
 body{background:radial-gradient(900px 600px at 50% -10%,#6b4423,#1d1007);color:#f7ead2}
 .sub,.hud{color:#e3c69a}.hud b{color:#fff}.back{color:#f0b46a}
@@ -8,7 +16,7 @@ body{background:radial-gradient(900px 600px at 50% -10%,#6b4423,#1d1007);color:#
  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
  box-shadow:inset 0 8px 18px rgba(0,0,0,.7);font-size:26px;font-weight:800}
 .store small{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#e3c69a;font-weight:600}
-.pit{min-width:0;overflow:hidden;aspect-ratio:1;border-radius:50%;border:none;cursor:pointer;padding:0;
+.pit{width:100%;height:auto;min-width:0;justify-self:start;align-self:start;overflow:hidden;aspect-ratio:1;appearance:none;-webkit-appearance:none;border-radius:50%;border:none;cursor:pointer;padding:0;
  background:radial-gradient(circle at 50% 42%,#8a5f30,#4a2d15 68%,#2a180a);
  box-shadow:inset 0 10px 20px rgba(0,0,0,.75),0 4px 10px rgba(0,0,0,.45);
  color:#ffe9bd;font-size:clamp(18px,5vw,28px);font-weight:800}
@@ -17,7 +25,7 @@ body{background:radial-gradient(900px 600px at 50% -10%,#6b4423,#1d1007);color:#
 .pit.mine:not(:disabled):hover{outline:3px solid #f0b46a;outline-offset:-3px}
 button.main{background:linear-gradient(180deg,#f0c078,#b5762f);color:#2a180a;border-color:#8a5a2b;font-weight:700}
 @media(max-width:560px){.wrap{padding:20px 10px 40px}.card{padding:14px 10px}.board{grid-template-columns:34px repeat(6,minmax(0,1fr)) 34px;gap:4px}.store{font-size:17px;border-radius:20px}.store small{font-size:8px;letter-spacing:.04em}.pit{font-size:18px}.pit .seeds{display:none}}
-@media(max-width:340px){.wrap{padding-inline:6px}.card{padding-inline:6px}.board{grid-template-columns:28px repeat(6,minmax(0,1fr)) 28px;gap:3px}.store{font-size:15px}.pit{font-size:16px}}
+@media(max-width:340px){.wrap{padding-inline:6px}.card{padding-inline:6px}.board{grid-template-columns:28px repeat(6,minmax(0,1fr)) 28px;gap:3px}.store{font-size:15px}.store small{letter-spacing:0;font-size:7px}.pit{font-size:16px}}
 </style></head><body><main class="wrap">
 <a class="back" href="../">← All games</a><h1>Bronze Mancala</h1>
 <p class="sub">The ancient seed-sowing game in bronze and walnut. Sow your pits counter-clockwise — land your last seed in your store for another turn, or in an empty pit of yours to capture the opposite pit. Most seeds when a side empties wins.</p>

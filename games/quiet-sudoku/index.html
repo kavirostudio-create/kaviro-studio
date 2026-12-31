@@ -1,14 +1,23 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="canonical" href="https://kavirostudio.com/games/quiet-sudoku/">
+<meta name="description" content="A gentle 6×6 grid, hints included.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Quiet Sudoku | Kaviro Games">
+<meta property="og:description" content="A gentle 6×6 grid, hints included.">
+<meta property="og:url" content="https://kavirostudio.com/games/quiet-sudoku/">
+<meta property="og:image" content="https://kavirostudio.com/assets/og-image.jpg">
+<meta name="twitter:card" content="summary_large_image">
 <title>Quiet Sudoku — Kaviro Games</title><link rel="stylesheet" href="../style.css"><style>
-#grid{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;max-width:440px;margin:0 auto}
-.cell{aspect-ratio:1;border-radius:10px;border:1px solid #d8d0bf;background:#fffdf8;
+#grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;max-width:440px;width:100%;margin:0 auto}
+.cell{width:100%;height:auto;min-width:0;align-self:start;justify-self:start;aspect-ratio:1;border-radius:10px;border:1px solid #d8d0bf;background:#fffdf8;
 font-size:clamp(20px,6vw,30px);color:#315c7a;padding:0}
 .cell.given{color:#20242b;font-weight:700;background:#f0ead9}
-.cell.sel{outline:3px solid #20242b;outline-offset:1px}
+.cell.sel{outline:3px solid #20242b;outline-offset:-3px}
 .cell.bad{background:#f3d9d2;color:#b3543f}
-.cell.boxr{margin-right:8px}.cell.boxb{margin-bottom:8px}
+.cell.boxr{border-right:3px solid #aa9568}.cell.boxb{border-bottom:3px solid #aa9568}
 #pad{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:16px}
 #pad button{width:52px;height:52px;border-radius:12px;font-size:20px;padding:0}
+@media(max-width:480px){.wrap{padding-inline:8px}.card{padding:14px 8px}#pad{gap:4px}#pad button{width:calc((100% - 20px)/6);max-width:52px;height:auto;aspect-ratio:1}}
 </style></head><body><main class="wrap">
 <a class="back" href="../">← All games</a><h1>Quiet Sudoku</h1>
 <p class="sub">A gentle 6×6: every row, column and 3×2 box holds 1–6 once. Tap a cell, then a number.</p>
