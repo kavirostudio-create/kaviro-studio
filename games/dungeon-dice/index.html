@@ -1,0 +1,94 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dungeon Dice — Kaviro Games</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Georgia,serif;background:#1d1509;color:#f3e6c8;text-align:center}
+main{max-width:480px;margin:0 auto;padding:16px}h1{margin:4px 0;font-size:30px;letter-spacing:1px}
+.sub{opacity:.88;margin:0 0 10px;font-family:system-ui,sans-serif}
+.bar{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px 0;font-family:system-ui,sans-serif}
+.pill{background:rgba(255,215,130,.13);border:1px solid rgba(255,215,130,.4);border-radius:999px;padding:6px 14px;font-weight:600}
+button{background:linear-gradient(135deg,#ffe9a8,#d9a83c);border:0;border-radius:999px;padding:9px 18px;font-weight:800;cursor:pointer}
+#board{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;width:min(92vw,420px);margin:0 auto;
+ background:#2b1f0e;padding:8px;border-radius:16px;box-shadow:0 14px 40px rgba(0,0,0,.55)}
+.cell{aspect-ratio:1;border-radius:8px;background:#3d2d16;display:flex;align-items:center;justify-content:center;
+ font-size:clamp(18px,5.5vw,27px);position:relative}
+.cell.wall{background:#171006}.cell.exit{background:#14532d}.cell.me{background:#6b4d12;outline:2px solid #ffd94d}
+.cell small{position:absolute;right:3px;bottom:1px;font-size:11px;font-family:system-ui,sans-serif;color:#ffb3b3;font-weight:700}
+#log{min-height:44px;font-family:system-ui,sans-serif;opacity:.95;margin:10px auto;max-width:420px}
+.pad{display:grid;grid-template-columns:repeat(3,60px);gap:6px;justify-content:center}
+.pad button{padding:13px 0;font-size:19px;background:rgba(255,215,130,.18);color:#f3e6c8}
+a{color:#ffd94d}.hint{opacity:.85;font-size:14px;font-family:system-ui,sans-serif}
+</style></head><body><main>
+<div>⚔️ KAVIRO STUDIO</div><h1>Dungeon Dice</h1>
+<p class="sub">Grab the key, reach the door. Bump a monster to roll for damage — it rolls back.</p>
+<div class="bar"><span class="pill">❤️ <span id="hp">20</span></span>
+<span class="pill">Depth <span id="depth">1</span></span><span class="pill" id="key">🗝️ no key</span>
+<span class="pill">🎲 <span id="dice">–</span></span><button id="restart">↻ New hero</button></div>
+<div id="board"></div><p id="log"></p>
+<div class="pad"><span></span><button data-d="0,-1">▲</button><span></span>
+<button data-d="-1,0">◀</button><button data-d="0,1">▼</button><button data-d="1,0">▶</button></div>
+<p class="hint">Arrows / WASD / swipe / buttons. Potions heal 6. Each depth: more monsters, more HP.</p>
+<p><a href="../">← All Kaviro games</a></p></main>
+<script src="logic.js"></script><script>
+'use strict';var L=window.DungeonDice,board=document.getElementById('board');
+var hp,depth,lv,hasKey,playing;
+function reachable(l){var seen={},st=[[l.player.x,l.player.y]];
+ while(st.length){var p=st.pop(),k=p[0]+','+p[1];
+  if(seen[k]||l.walls[k])continue;seen[k]=1;
+  [[1,0],[-1,0],[0,1],[0,-1]].forEach(function(d){
+   var x=p[0]+d[0],y=p[1]+d[1];
+   if(x>=0&&y>=0&&x<L.N&&y<L.N)st.push([x,y])})}
+ return seen[l.keyPos.x+','+l.keyPos.y]&&seen[l.exit.x+','+l.exit.y]}
+function newLevel(){var seed=(Math.random()*1e9)|0,tries=0;
+ do{lv=L.makeLevel(seed+tries,depth);tries++}while(!reachable(lv)&&tries<200);
+ hasKey=false;render('Depth '+depth+'. Find the 🗝️, then the 🚪.')}
+function reset(){hp=20;depth=1;playing=true;newLevel()}
+function render(msg){document.getElementById('hp').textContent=hp;
+ document.getElementById('depth').textContent=depth;
+ document.getElementById('key').textContent=hasKey?'🗝️ key in hand':'🗝️ no key';
+ if(msg)document.getElementById('log').textContent=msg;
+ board.innerHTML='';
+ for(var y=0;y<L.N;y++)for(var x=0;x<L.N;x++){var d=document.createElement('div');
+  d.className='cell';var ch='';
+  if(lv.walls[L.key(x,y)]){d.classList.add('wall');ch='🧱'}
+  else if(x===lv.exit.x&&y===lv.exit.y){d.classList.add('exit');ch='🚪'}
+  else if(!hasKey&&x===lv.keyPos.x&&y===lv.keyPos.y)ch='🗝️';
+  else if(lv.potion&&x===lv.potion.x&&y===lv.potion.y)ch='🧪';
+  var e=lv.enemies.find(function(en){return en.x===x&&en.y===y});
+  if(e){ch='👹';var s=document.createElement('small');s.textContent=e.hp;d.appendChild(s)}
+  if(x===lv.player.x&&y===lv.player.y){d.classList.add('me');ch='🧙'}
+  d.insertAdjacentText('afterbegin',ch);board.appendChild(d)}}
+function enemyTurn(msgs){lv.enemies=lv.enemies.map(function(e){
+  return L.enemyStep(e,lv.player,lv.walls,lv.enemies)});
+ lv.enemies.forEach(function(e){if(L.adjacent(e,lv.player)){
+  var dmg=L.roll(Math.random,4);hp-=dmg;msgs.push('👹 hits you for '+dmg+'.')}});
+ if(hp<=0){playing=false;msgs.push('💀 You fall on depth '+depth+'. Press New hero.')}}
+function move(dx,dy){if(!playing)return;
+ var nx=lv.player.x+dx,ny=lv.player.y+dy,msgs=[];
+ if(nx<0||ny<0||nx>=L.N||ny>=L.N||lv.walls[L.key(nx,ny)]){render('🧱 Solid stone.');return}
+ var e=lv.enemies.find(function(en){return en.x===nx&&en.y===ny});
+ if(e){var dmg=L.roll(Math.random,6);
+  document.getElementById('dice').textContent=dmg;e.hp-=dmg;
+  msgs.push('🎲 You roll '+dmg+' — monster '+(e.hp<=0?'slain! ⚔️':'at '+e.hp+' HP.'));
+  if(e.hp<=0)lv.enemies=lv.enemies.filter(function(en){return en!==e});
+  enemyTurn(msgs);render(msgs.join(' '));return}
+ lv.player={x:nx,y:ny};
+ if(!hasKey&&nx===lv.keyPos.x&&ny===lv.keyPos.y){hasKey=true;msgs.push('🗝️ Key taken!')}
+ if(lv.potion&&nx===lv.potion.x&&ny===lv.potion.y){hp=Math.min(30,hp+6);
+  lv.potion=null;msgs.push('🧪 +6 HP.')}
+ if(nx===lv.exit.x&&ny===lv.exit.y){
+  if(hasKey){depth++;hp=Math.min(30,hp+4);newLevel();
+   render('🚪 Depth cleared! +4 HP. Depth '+depth+' awaits.');return}
+  msgs.push('🔒 Locked. You need the key.')}
+ enemyTurn(msgs);render(msgs.join(' ')||'…')}
+document.addEventListener('keydown',function(e){var m={ArrowUp:[0,-1],w:[0,-1],
+ ArrowDown:[0,1],s:[0,1],ArrowLeft:[-1,0],a:[-1,0],ArrowRight:[1,0],d:[1,0]}[e.key];
+ if(m){e.preventDefault();move(m[0],m[1])}});
+document.querySelectorAll('.pad button').forEach(function(b){
+ b.onclick=function(){var d=b.dataset.d.split(',').map(Number);move(d[0],d[1])}});
+var sx,sy;board.addEventListener('pointerdown',function(e){sx=e.clientX;sy=e.clientY});
+board.addEventListener('pointerup',function(e){var dx=e.clientX-sx,dy=e.clientY-sy;
+ if(Math.max(Math.abs(dx),Math.abs(dy))<18)return;
+ if(Math.abs(dx)>Math.abs(dy))move(dx>0?1:-1,0);else move(0,dy>0?1:-1)});
+document.getElementById('restart').onclick=reset;reset();
+</script></body></html>

@@ -1,0 +1,65 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Topaz Archery — Kaviro Games</title><link rel="stylesheet" href="../style.css"><style>
+body{background:radial-gradient(900px 600px at 50% -10%,#7a3b12,#1c0d04);color:#fff3e2}
+.sub,.hud{color:#f2cf9f}.hud b{color:#fff}.back{color:#ffbe6b}
+.card{background:linear-gradient(180deg,#3a1c08,#200f04);border-color:#8a5220;box-shadow:0 30px 60px rgba(0,0,0,.6)}
+canvas{background:linear-gradient(180deg,#f7b267 0%,#e07a3f 55%,#8a4b1d 78%,#5c3312 100%)}
+label{color:#f2cf9f;font-size:14px}input[type=range]{accent-color:#f0a832;width:160px;vertical-align:middle}
+button.main{background:linear-gradient(180deg,#ffc46b,#e07a1f);color:#331a04;border-color:#8a4b1d;font-weight:700}
+.controls{display:flex;gap:18px;flex-wrap:wrap;align-items:center;margin-top:12px}
+</style></head><body><main class="wrap">
+<a class="back" href="../">← All games</a><h1>Topaz Archery</h1>
+<p class="sub">Ten arrows at a topaz-ringed target. Set the angle and power, mind the wind, and chase the golden centre — 10 points a bullseye, 100 for a perfect quiver.</p>
+<div class="card"><canvas id="cv" width="640" height="360"></canvas>
+<div class="hud"><span>Score <b id="score">0</b></span><span>Arrows <b id="arrows">10</b></span>
+<span>Wind <b id="wind">—</b></span><span id="msg">Aim and loose!</span></div>
+<div class="controls">
+<label>Angle <input id="angle" type="range" min="0" max="70" value="28"> <b id="angleV">28°</b></label>
+<label>Power <input id="power" type="range" min="10" max="100" value="62"> <b id="powerV">62</b></label>
+<button id="shoot" class="main">Loose arrow</button>
+<button id="restart" class="ghost" style="color:#f2cf9f;border-color:#8a5220">New quiver</button>
+</div></div></main>
+<script src="logic.js"></script><script>
+const L=ArcheryLogic,$=id=>document.getElementById(id),cv=$('cv'),ctx=cv.getContext('2d');
+let s=L.start(L.make()),anim=null,shownTarget=s.target;
+function draw(path,upto){
+ ctx.clearRect(0,0,640,360);
+ // sun + hills
+ ctx.fillStyle='rgba(255,240,200,.9)';ctx.beginPath();ctx.arc(560,64,34,0,7);ctx.fill();
+ ctx.fillStyle='rgba(90,45,15,.55)';ctx.beginPath();ctx.ellipse(140,345,300,60,0,Math.PI,0);ctx.fill();
+ ctx.fillStyle='rgba(60,30,10,.7)';ctx.beginPath();ctx.ellipse(520,355,320,55,0,Math.PI,0);ctx.fill();
+ // target stand + rings
+ const t=shownTarget;ctx.strokeStyle='#4a2a10';ctx.lineWidth=6;
+ ctx.beginPath();ctx.moveTo(t.x,t.y+t.r);ctx.lineTo(t.x-18,332);ctx.moveTo(t.x,t.y+t.r);ctx.lineTo(t.x+18,332);ctx.stroke();
+ const rings=[[1,'#f7ead2'],[.7,'#c0392b'],[.45,'#f7ead2'],[.22,'#f0a832']];
+ for(const[f,col]of rings){ctx.fillStyle=col;ctx.beginPath();ctx.arc(t.x,t.y,t.r*f,0,7);
+  ctx.fill();ctx.strokeStyle='rgba(60,30,5,.5)';ctx.lineWidth=2;ctx.stroke();}
+ // bow
+ ctx.strokeStyle='#3a1f08';ctx.lineWidth=5;ctx.beginPath();ctx.arc(60,300,34,-1.2,1.2);ctx.stroke();
+ ctx.lineWidth=1.5;ctx.strokeStyle='#ffe9c4';ctx.beginPath();
+ ctx.moveTo(60+34*Math.cos(-1.2),300+34*Math.sin(-1.2));
+ ctx.lineTo(60+34*Math.cos(1.2),300+34*Math.sin(1.2));ctx.stroke();
+ // aim guide
+ if(!anim&&!L.over(s)){const pts=L.simulate(s,+$('angle').value,+$('power').value);
+  ctx.fillStyle='rgba(255,255,255,.75)';
+  pts.forEach((p,i)=>{if(i%4===0){ctx.beginPath();ctx.arc(p[0],p[1],2.2,0,7);ctx.fill();}});}
+ if(path){const n=upto||path.length;ctx.strokeStyle='#fff3d6';ctx.lineWidth=2.5;
+  ctx.beginPath();path.slice(0,n).forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.stroke();
+  const tip=path[Math.min(n,path.length)-1];
+  ctx.fillStyle='#f0a832';ctx.beginPath();ctx.arc(tip[0],tip[1],4,0,7);ctx.fill();}
+}
+function hud(){$('score').textContent=s.score;$('arrows').textContent=s.arrows;
+ $('wind').textContent=s.wind===0?'calm':(s.wind>0?'→ '+s.wind:'← '+(-s.wind));}
+function shoot(){if(anim||L.over(s))return;
+ shownTarget=s.target;const res=L.shoot(s,+$('angle').value,+$('power').value);if(!res)return;
+ let i=1;anim=setInterval(()=>{draw(res.path,i);i+=2;
+  if(i>=res.path.length){clearInterval(anim);anim=null;shownTarget=s.target;draw(res.path);
+   $('msg').textContent=res.points?('+'+res.points+' points!'):'Missed the target.';
+   hud();if(L.over(s))$('msg').textContent=L.rating(s)+' Final: '+s.score+'/100';}},16);
+ hud();}
+$('shoot').onclick=shoot;
+$('restart').onclick=()=>{s=L.start(L.make());shownTarget=s.target;$('msg').textContent='Aim and loose!';hud();draw();};
+for(const id of['angle','power'])$(id).oninput=()=>{
+ $('angleV').textContent=$('angle').value+'°';$('powerV').textContent=$('power').value;draw();};
+hud();draw();
+</script></body></html>

@@ -1,0 +1,18 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Signal — Kaviro Games</title><link rel="stylesheet" href="../style.css"><style>
+#pad{height:320px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:26px;cursor:pointer;user-select:none;background:#e3ddd0;color:#5b6270;text-align:center;padding:20px}
+#pad.wait{background:#b3543f;color:#fff}#pad.go{background:#7d9b76;color:#fff}</style></head><body><main class="wrap">
+<a class="back" href="../">← All games</a><h1>Signal</h1>
+<p class="sub">Click to start, wait for green, then click as fast as you can. Clicking early resets the round.</p>
+<div class="card"><div id="pad">Click to start</div>
+<div class="hud"><span>Last <b id="last">—</b></span><span>Best <b id="best">—</b></span><span id="grade"></span></div></div></main>
+<script src="logic.js"></script><script>
+const pad=document.getElementById('pad');let state='idle',timer,t0,times=[];
+pad.onclick=()=>{if(state==='idle'||state==='done'){state='wait';pad.className='wait';pad.textContent='Wait for green…';
+timer=setTimeout(()=>{state='go';t0=performance.now();pad.className='go';pad.textContent='Click!'},1200+Math.random()*2800)}
+else if(state==='wait'){clearTimeout(timer);state='idle';pad.className='';pad.textContent='Too soon! Click to try again'}
+else if(state==='go'){const ms=Math.round(performance.now()-t0);times.push(ms);state='done';pad.className='';
+pad.textContent=ms+' ms — click to go again';document.getElementById('last').textContent=ms+' ms';
+document.getElementById('best').textContent=SignalLogic.best(times)+' ms';
+document.getElementById('grade').textContent=SignalLogic.grade(ms)}};
+</script></body></html>

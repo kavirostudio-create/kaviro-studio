@@ -1,0 +1,56 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dice Garden — Kaviro Games</title><link rel="stylesheet" href="../style.css"><style>
+#dice{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:8px 0 4px}
+.die{width:64px;height:64px;border-radius:14px;background:#fffdf8;border:1px solid #d8d0bf;
+font-size:40px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#20242b;padding:0}
+.die.held{background:#315c7a;color:#fff;border-color:#315c7a}
+#cats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin-top:14px}
+#cats button{background:transparent;color:#20242b;border-color:#d8d0bf;border-radius:12px;text-align:left}
+#cats button:disabled{opacity:.45;cursor:default}
+#cats b{float:right}
+</style></head><body><main class="wrap">
+<a class="back" href="../">← All games</a><h1>Dice Garden</h1>
+<p class="sub">Roll up to three times per round, tap dice to hold them, then bank a category. Thirteen rounds, one scorecard.</p>
+<div class="card"><div id="dice"></div>
+<div class="hud"><span>Round <b id="round">1</b>/13</span><span>Rolls left <b id="rolls">3</b></span>
+<span>Total <b id="total">0</b></span><span>Best <b id="best">0</b></span><span id="msg">Roll the dice</span></div>
+<button id="roll">Roll</button> <button id="restart" class="ghost">New game</button>
+<div id="cats"></div></div></main>
+<script src="logic.js"></script><script>
+const FACES=['⚀','⚁','⚂','⚃','⚄','⚅'];
+let dice,held,rolls,used,round,total,best=+localStorage.getItem('dice-garden-best')||0;
+document.getElementById('best').textContent=best;
+function render(){const box=document.getElementById('dice');box.innerHTML='';
+dice.forEach((d,i)=>{const b=document.createElement('button');
+b.className='die'+(held[i]?' held':'');b.textContent=rolls<3?FACES[d-1]:'?';
+b.onclick=()=>{if(rolls<3&&rolls>0||rolls===0){held[i]=!held[i];render()}};
+box.appendChild(b)});
+document.getElementById('round').textContent=Math.min(round,13);
+document.getElementById('rolls').textContent=rolls;
+document.getElementById('total').textContent=total;
+document.getElementById('roll').disabled=rolls<=0||round>13;
+const cats=document.getElementById('cats');cats.innerHTML='';
+DiceLogic.CATEGORIES.forEach(cat=>{const b=document.createElement('button');
+const taken=used[cat]!==undefined;
+const preview=rolls<3?DiceLogic.score(dice,cat):'–';
+b.innerHTML=cat+' <b>'+(taken?used[cat]:preview)+'</b>';
+b.disabled=taken||rolls>=3||round>13;
+b.onclick=()=>bank(cat);cats.appendChild(b)})}
+function reset(){dice=[1,1,1,1,1];held=[false,false,false,false,false];
+rolls=3;used={};round=1;total=0;
+document.getElementById('msg').textContent='Roll the dice';render()}
+function bank(cat){const v=DiceLogic.score(dice,cat);used[cat]=v;total+=v;round++;
+held=[false,false,false,false,false];rolls=3;
+if(round>13){document.getElementById('msg').textContent=
+'Final score '+total+(total>best?' — new best!':'')+' New game?';
+if(total>best){best=total;localStorage.setItem('dice-garden-best',best);
+document.getElementById('best').textContent=best}}
+else document.getElementById('msg').textContent='Banked '+v+' for '+cat+'. Roll again';
+render()}
+document.getElementById('roll').onclick=()=>{if(rolls<=0)return;
+dice=DiceLogic.roll(dice,held);rolls--;
+document.getElementById('msg').textContent=rolls>0?
+'Hold dice by tapping, roll again, or bank a category':'Bank a category';
+render()};
+document.getElementById('restart').onclick=reset;reset();
+</script></body></html>

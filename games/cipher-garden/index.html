@@ -1,0 +1,47 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cipher Garden — Kaviro Games</title><link rel="stylesheet" href="../style.css"><style>
+body{background:radial-gradient(900px 600px at 50% -10%,#274435,#101a14);color:#eef3e4}
+.sub,.hud{color:#aebfa8}.hud b{color:#f0d48a}.card{background:linear-gradient(160deg,#1d2f24,#121d16);border-color:#3d5a44;box-shadow:0 30px 60px rgba(0,0,0,.5)}
+a{color:#f0d48a}.row{display:flex;gap:10px;align-items:center;margin:10px 0}
+.peg{width:44px;height:44px;border-radius:50%;border:2px solid rgba(255,255,255,.25);cursor:pointer;
+box-shadow:inset -6px -8px 14px rgba(0,0,0,.45),inset 5px 6px 10px rgba(255,255,255,.35),0 8px 16px rgba(0,0,0,.4)}
+.peg.small{width:34px;height:34px;cursor:default}.dots{font-size:18px;letter-spacing:3px}
+.palette{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
+button{background:linear-gradient(180deg,#f0d48a,#c9a44c);color:#241c08;border-color:#8a6d2a}
+button.ghost{background:transparent;color:#eef3e4;border-color:#5a7260}</style></head><body><main class="wrap">
+<a class="back" href="../">← All games</a><h1>Cipher Garden</h1>
+<p class="sub">Crack the 4-gem code in 8 guesses. ● = right gem, right place. ○ = right gem, wrong place. Pick a colour, then tap a slot.</p>
+<div class="card"><div class="palette" id="palette"></div>
+<div class="row" id="current"></div>
+<div class="hud"><span>Guesses left <b id="left">8</b></span><span id="msg"></span></div>
+<button id="submit">Guess</button> <button id="restart" class="ghost">New code</button>
+<div id="history"></div></div></main>
+<script src="logic.js"></script><script>
+const COLORS=['#e5484d','#f0a13c','#f6d743','#46a758','#3e8ef7','#9e6bd8'];
+let code,guess,left,selected=0,over=false;
+const $=id=>document.getElementById(id);
+function peg(color,cls,fn){const d=document.createElement('div');d.className='peg '+(cls||'');
+ d.style.background=color?('radial-gradient(circle at 32% 28%,#ffffffcc,'+color+' 45%,#00000088)'):'#222';
+ if(fn)d.onclick=fn;return d}
+function render(){$('palette').innerHTML='';COLORS.forEach((c,i)=>{
+  const p=peg(c,'',()=>{selected=i;render()});
+  if(i===selected)p.style.outline='3px solid #f0d48a';$('palette').appendChild(p)});
+ $('current').innerHTML='';guess.forEach((g,i)=>$('current').appendChild(
+  peg(g===null?null:COLORS[g],'',()=>{if(!over){guess[i]=selected;render()}})));
+ $('left').textContent=left}
+function reset(){code=CipherLogic.makeCode();guess=[null,null,null,null];left=8;over=false;
+ $('history').innerHTML='';$('msg').textContent='';render()}
+$('submit').onclick=()=>{if(over||guess.includes(null)){$('msg').textContent='Fill all 4 slots';return}
+ const r=CipherLogic.evaluate(code,guess);left--;
+ const row=document.createElement('div');row.className='row';
+ guess.forEach(g=>row.appendChild(peg(COLORS[g],'small')));
+ const dots=document.createElement('span');dots.className='dots';
+ dots.textContent='●'.repeat(r.exact)+'○'.repeat(r.near)||'—';row.appendChild(dots);
+ $('history').prepend(row);
+ if(r.won){over=true;$('msg').textContent='Cracked! +'+CipherLogic.points(left)+' points'}
+ else if(!left){over=true;$('msg').textContent='Out of guesses — code was '+code.map(c=>'●').join(' ');
+  const row2=document.createElement('div');row2.className='row';
+  code.forEach(c=>row2.appendChild(peg(COLORS[c],'small')));$('history').prepend(row2)}
+ guess=[null,null,null,null];render()};
+$('restart').onclick=reset;reset();
+</script></body></html>

@@ -1,0 +1,44 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pearl Dive — Kaviro Games</title><link rel="stylesheet" href="../style.css"><style>
+body{background:radial-gradient(900px 600px at 50% -10%,#0d3a52,#04141f);color:#e6f6ff}
+.sub,.hud{color:#9fc9dd}.hud b{color:#fff}.back{color:#7dd3fc}
+.card{background:linear-gradient(180deg,#0a3049,#051c2c);border-color:#1d5a7a;box-shadow:0 30px 60px rgba(0,0,0,.55)}
+canvas{background:linear-gradient(180deg,#0e4a6b,#062a42 70%,#041c2e);box-shadow:inset 0 0 60px rgba(0,0,0,.5)}
+button{background:linear-gradient(180deg,#38b6d9,#146b8a);color:#eaf9ff;border-color:#0a4a63}</style></head><body><main class="wrap">
+<a class="back" href="../">← All games</a><h1>Pearl Dive</h1>
+<p class="sub">Slide the shell, catch the falling pearls, dodge the sea mines. Missing a pearl costs a life.</p>
+<div class="card"><canvas id="cv" width="640" height="440"></canvas>
+<div class="hud"><span>Score <b id="score">0</b></span><span>Lives <b id="lives">3</b></span><span>Best <b id="best">0</b></span><span id="msg"></span></div>
+<button id="restart">Dive again</button></div></main>
+<script src="logic.js"></script><script>
+const L=PearlLogic,$=id=>document.getElementById(id),cv=$('cv'),ctx=cv.getContext('2d');
+let s,pointerX=null,dir=0,last,best=+localStorage.getItem('pearl-best')||0;
+function draw(){ctx.clearRect(0,0,640,440);
+ ctx.fillStyle='rgba(255,255,255,.14)';
+ for(let i=0;i<26;i++){ctx.beginPath();ctx.arc((i*97+s.time*18)%640,(i*61)%440,2+(i%3),0,7);ctx.fill()}
+ for(const it of s.items){const g=ctx.createRadialGradient(it.x-5,it.y-6,2,it.x,it.y,it.r+4);
+  if(it.bomb){g.addColorStop(0,'#8a94a3');g.addColorStop(.5,'#2c333d');g.addColorStop(1,'#0c0f14')}
+  else{g.addColorStop(0,'#ffffff');g.addColorStop(.45,'#f6e7f2');g.addColorStop(1,'#b8a6c9')}
+  ctx.fillStyle=g;ctx.beginPath();ctx.arc(it.x,it.y,it.r,0,7);ctx.fill();
+  if(it.bomb){ctx.strokeStyle='#151a21';ctx.lineWidth=4;
+   for(let a=0;a<8;a++){ctx.beginPath();ctx.moveTo(it.x,it.y);
+    ctx.lineTo(it.x+Math.cos(a*Math.PI/4)*24,it.y+Math.sin(a*Math.PI/4)*24);ctx.stroke()}}}
+ const g=ctx.createRadialGradient(s.x-14,392,4,s.x,404,52);
+ g.addColorStop(0,'#fff3d6');g.addColorStop(.55,'#e8a2c0');g.addColorStop(1,'#8a4a6b');
+ ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(s.x,406,48,20,0,0,7);ctx.fill();
+ ctx.strokeStyle='rgba(90,40,70,.55)';ctx.lineWidth=2;
+ for(let i=-3;i<=3;i++){ctx.beginPath();ctx.moveTo(s.x,422);ctx.lineTo(s.x+i*13,390);ctx.stroke()}
+ $('score').textContent=s.score;$('lives').textContent=Math.max(0,s.lives);
+ if(s.score>best){best=s.score;localStorage.setItem('pearl-best',best)}$('best').textContent=best}
+function loop(ts){const dt=Math.min(.05,(ts-last)/1000||0);last=ts;
+ if(!L.over(s))L.step(s,dt,{pointerX,dir});
+ else $('msg').textContent='The tide wins — dive again?';
+ draw();requestAnimationFrame(loop)}
+function setPointer(e){const r=cv.getBoundingClientRect();
+ pointerX=(e.clientX-r.left)*640/r.width}
+cv.addEventListener('pointermove',setPointer);cv.addEventListener('pointerdown',setPointer);
+addEventListener('keydown',e=>{if(e.key==='ArrowLeft')dir=-1;if(e.key==='ArrowRight')dir=1});
+addEventListener('keyup',()=>dir=0);
+function reset(){s=L.make();$('msg').textContent='';last=performance.now();draw()}
+$('restart').onclick=reset;reset();requestAnimationFrame(loop);
+</script></body></html>

@@ -1,0 +1,60 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gilded Glide — Kaviro Games</title><link rel="stylesheet" href="../style.css"><style>
+body{background:radial-gradient(900px 600px at 50% -10%,#5c2e0e,#170b02);color:#fff3e0}
+.sub,.hud{color:#e8c9a0}.hud b{color:#fff}.back{color:#ffcf87}
+.card{background:linear-gradient(180deg,#331a08,#1a0d03);border-color:#7a4a1e;box-shadow:0 30px 60px rgba(0,0,0,.6)}
+canvas{background:linear-gradient(180deg,#f7b267,#e76f51 55%,#7a2e2e);cursor:pointer}
+button.main{background:linear-gradient(180deg,#ffcf87,#e09a2b);color:#331a08;border-color:#7a4a1e;font-weight:700}
+</style></head><body><main class="wrap">
+<a class="back" href="../">← All games</a><h1>Gilded Glide</h1>
+<p class="sub">A golden bird, marble columns, one button. Tap, click or press space to flap; thread the gaps and don't kiss the marble.</p>
+<div class="card"><canvas id="cv" width="640" height="450"></canvas>
+<div class="hud"><span>Score <b id="score">0</b></span><span>Best <b id="best">—</b></span>
+<span id="msg">Tap the sky to start.</span></div>
+<button id="restart" class="main">New flight</button></div></main>
+<script src="logic.js"></script><script>
+const L=GlideLogic,$=id=>document.getElementById(id),ctx=$('cv').getContext('2d');
+let s=L.make(),flap=false,last=performance.now(),best=+localStorage.getItem('glide-best')||0;
+function draw(){
+ const g=ctx.createLinearGradient(0,0,0,450);
+ g.addColorStop(0,'#f7b267');g.addColorStop(.55,'#e76f51');g.addColorStop(1,'#7a2e2e');
+ ctx.fillStyle=g;ctx.fillRect(0,0,640,450);
+ ctx.beginPath();ctx.arc(520,92,46,0,7);
+ const sun=ctx.createRadialGradient(505,78,6,520,92,50);
+ sun.addColorStop(0,'#fffbe8');sun.addColorStop(1,'#ffd166');
+ ctx.fillStyle=sun;ctx.fill();
+ for(const p of s.pipes){
+  const top=p.gapY-L.GAP/2,bot=p.gapY+L.GAP/2;
+  for(const[y,h]of[[0,top],[bot,450-bot]]){
+   const cg=ctx.createLinearGradient(p.x,0,p.x+L.PIPE_W,0);
+   cg.addColorStop(0,'#8a7a68');cg.addColorStop(.35,'#f4ead8');
+   cg.addColorStop(.7,'#cbb99e');cg.addColorStop(1,'#6e5d4b');
+   ctx.fillStyle=cg;ctx.fillRect(p.x,y,L.PIPE_W,h);
+   ctx.fillStyle='#b8860b';ctx.fillRect(p.x-4,y===0?h-14:y,L.PIPE_W+8,14)}}
+ // golden bird
+ ctx.save();ctx.translate(s.x,s.y);
+ ctx.rotate(Math.max(-.45,Math.min(.8,s.vy/700)));
+ const bg=ctx.createRadialGradient(-5,-6,3,0,0,20);
+ bg.addColorStop(0,'#fff7d6');bg.addColorStop(.55,'#f0d48a');bg.addColorStop(1,'#b8860b');
+ ctx.fillStyle=bg;ctx.beginPath();ctx.arc(0,0,16,0,7);ctx.fill();
+ ctx.fillStyle='#e09a2b';ctx.beginPath();
+ ctx.ellipse(-6,4,11,6,-.5+Math.sin(s.t*18)*.35,0,7);ctx.fill();
+ ctx.fillStyle='#e76f51';ctx.beginPath();
+ ctx.moveTo(14,-3);ctx.lineTo(26,1);ctx.lineTo(14,5);ctx.closePath();ctx.fill();
+ ctx.fillStyle='#331a08';ctx.beginPath();ctx.arc(6,-5,3,0,7);ctx.fill();
+ ctx.restore();
+ $('score').textContent=s.score;$('best').textContent=best||'—';
+ if(s.dead)$('msg').textContent=L.medal(s.score)+' Score '+s.score+'.';
+ else if(s.started)$('msg').textContent='';}
+function frame(now){
+ const dt=Math.min(.033,(now-last)/1000);last=now;
+ const wasDead=s.dead;
+ L.step(s,dt,flap);flap=false;
+ if(s.dead&&!wasDead&&s.score>best){best=s.score;localStorage.setItem('glide-best',best)}
+ draw();requestAnimationFrame(frame)}
+function poke(){if(s.dead){s=L.make()}flap=true}
+$('cv').addEventListener('pointerdown',e=>{e.preventDefault();poke()});
+addEventListener('keydown',e=>{if(e.code==='Space'){e.preventDefault();poke()}});
+$('restart').onclick=()=>{s=L.make();$('msg').textContent='Tap the sky to start.'};
+draw();requestAnimationFrame(frame);
+</script></body></html>

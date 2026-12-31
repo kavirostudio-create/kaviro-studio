@@ -1,0 +1,31 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sapphire Word Search — Kaviro Games</title><link rel="stylesheet" href="../style.css"><style>
+body{background:radial-gradient(900px 600px at 50% -10%,#173a7a,#060f2a);color:#eaf2ff}.sub,.hud{color:#b9cdf2}.hud b{color:#fff}.back{color:#ffd166}
+.card{background:linear-gradient(180deg,#122a5c,#0a1a3d);border-color:#2e4f9a;box-shadow:0 30px 60px rgba(0,0,0,.65)}
+#board{display:grid;grid-template-columns:repeat(8,1fr);gap:5px;max-width:520px;margin:12px auto}
+.cell{aspect-ratio:1;border-radius:10px;border:1px solid #3a5fa8;font-weight:800;font-size:clamp(16px,4vw,24px);
+background:radial-gradient(circle at 32% 26%,#4a7ad9,#173a7a 60%,#0a1f4d);color:#fff;box-shadow:0 5px 9px rgba(0,0,0,.45),inset 0 2px 4px rgba(255,255,255,.5);padding:0}
+.cell.found{background:radial-gradient(circle at 32% 26%,#fff0b8,#e8a91c 60%,#8a5a05);color:#3a2403}
+.cell.sel{outline:4px solid #ffd166}
+.chip{display:inline-block;margin:3px;padding:5px 12px;border-radius:999px;border:1px solid #c9972e;color:#ffe9bd}
+.chip.done{background:#c9972e;color:#2c1e04;text-decoration:line-through}
+button.main{background:linear-gradient(180deg,#ffe9a8,#c9972e);color:#2c1e04;border-color:#8a6414;font-weight:700}
+</style></head><body><main class="wrap"><a class="back" href="../">← All games</a><h1>Sapphire Word Search</h1>
+<p class="sub">Six jewel words hide in the sapphire grid, across or down. Tap a word's first letter, then its last.</p>
+<div class="card"><div id="words"></div><div id="board"></div>
+<div class="hud"><span>Found <b id="found">0</b>/6</span><span id="msg"></span></div>
+<button id="again" class="main" style="display:none">Play again</button></div></main>
+<script src="logic.js"></script><script>
+const L=WordSearchLogic,$=id=>document.getElementById(id);let s=L.make(),sel=null;
+function render(){$('words').innerHTML=s.placed.map(p=>'<span class="chip'+(p.found?' done':'')+'">'+p.word+'</span>').join('');
+const fc=L.foundCells(s);$('board').innerHTML='';
+for(let y=0;y<8;y++)for(let x=0;x<8;x++){const b=document.createElement('button');
+b.className='cell'+(fc.has(x+','+y)?' found':'')+(sel&&sel[0]===x&&sel[1]===y?' sel':'');
+b.textContent=s.grid[y][x];
+b.onclick=()=>{if(!sel)sel=[x,y];else{const w=L.trySelect(s,sel,[x,y]);
+$('msg').textContent=w?('Found '+w+'!'):L.rating(s);sel=null;}render();};
+$('board').appendChild(b);}
+$('found').textContent=s.found;if(s.over)$('msg').textContent=L.rating(s);
+$('again').style.display=s.over?'':'none';}
+$('again').onclick=()=>{s=L.make();sel=null;$('msg').textContent='';render();};render();
+</script></body></html>

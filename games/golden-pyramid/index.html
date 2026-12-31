@@ -1,0 +1,42 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Golden Pyramid — Kaviro Games</title><link rel="stylesheet" href="../style.css"><style>
+body{background:radial-gradient(900px 600px at 50% -10%,#7a1f2b,#26070c);color:#fff1e6}.sub,.hud{color:#efc4b8}.hud b{color:#fff}.back{color:#ffd166}
+.card{background:linear-gradient(180deg,#4a1420,#2c0a12);border-color:#9a4a55;box-shadow:0 30px 60px rgba(0,0,0,.6)}
+.row{display:flex;justify-content:center;gap:6px;margin:-14px 0}
+.c{width:52px;height:72px;border-radius:9px;border:1px solid #c9a24a;padding:4px;font-weight:800;
+background:linear-gradient(160deg,#fffdf4,#e8d9ae);color:#7a1f2b;box-shadow:0 8px 14px rgba(0,0,0,.45)}
+.c.red{color:#b02a37}.c.black{color:#20242b}.c.sel{outline:4px solid #ffd166}.c.gone{visibility:hidden}
+.c.covered{filter:brightness(.82)}
+button.main{background:linear-gradient(180deg,#ffe9a8,#c9972e);color:#2c1e04;border-color:#8a6414;font-weight:700}
+@media(max-width:480px){.c{width:40px;height:58px;font-size:13px}}
+</style></head><body><main class="wrap"><a class="back" href="../">← All games</a><h1>Golden Pyramid</h1>
+<p class="sub">Pyramid solitaire in crimson and gold. Remove exposed pairs that sum to 13 — aces with queens, twos with jacks. Kings leave alone.</p>
+<div class="card"><div id="pyr"></div>
+<div class="hud"><span>Left <b id="left"></b></span><span>Stock <b id="stock"></b></span><span>Waste <b id="waste">–</b></span><span id="msg"></span></div>
+<button id="draw" class="main">Draw card</button> <button id="wking" class="main">Remove waste king / pair mode</button>
+<button id="again" class="main" style="display:none">Play again</button></div></main>
+<script src="logic.js"></script><script>
+const L=PyramidLogic,$=id=>document.getElementById(id);let s=L.make(),sel=null,wasteSel=false;
+const FACE={1:'A',11:'J',12:'Q',13:'K'};
+function label(c){return(FACE[c.r]||c.r)+c.s;}
+function render(){$('pyr').innerHTML='';
+s.pyr.forEach((line,r)=>{const row=document.createElement('div');row.className='row';
+line.forEach((c,i)=>{const b=document.createElement('button');b.className='c';
+if(!c)b.classList.add('gone');else{b.textContent=label(c);
+b.classList.add('♥♦'.includes(c.s)?'red':'black');
+if(!L.exposed(s,r,i))b.classList.add('covered');
+if(sel&&sel[0]===r&&sel[1]===i)b.classList.add('sel');
+b.onclick=()=>{if(!L.exposed(s,r,i))return;
+ if(c.r===13){L.removeKing(s,r,i);sel=null;}
+ else if(wasteSel){if(L.pairWaste(s,r,i))wasteSel=false;}
+ else if(!sel)sel=[r,i];
+ else{if(!L.pairPyramid(s,sel,[r,i]))sel=[r,i];else sel=null;}
+ render();};}
+row.appendChild(b);});$('pyr').appendChild(row);});
+$('left').textContent=L.remaining(s);$('stock').textContent=s.stock.length;
+$('waste').textContent=L.topWaste(s)?label(L.topWaste(s))+(wasteSel?' (selected)':''):'–';
+$('msg').textContent=L.rating(s);$('again').style.display=s.over?'':'none';}
+$('draw').onclick=()=>{L.draw(s);wasteSel=false;render();};
+$('wking').onclick=()=>{if(!L.removeWasteKing(s))wasteSel=!wasteSel;render();};
+$('again').onclick=()=>{s=L.make();sel=null;wasteSel=false;render();};render();
+</script></body></html>

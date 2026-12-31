@@ -1,0 +1,58 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Scarlet Checkers — Kaviro Games</title><link rel="stylesheet" href="../style.css"><style>
+body{background:radial-gradient(900px 600px at 50% -10%,#5c0f16,#17040a);color:#ffe9ea}
+.sub,.hud{color:#f0b8bc}.hud b{color:#fff}.back{color:#ff8f97}
+.card{background:linear-gradient(180deg,#33090f,#1a050a);border-color:#7a1e28;box-shadow:0 30px 60px rgba(0,0,0,.6)}
+#board{display:grid;grid-template-columns:repeat(8,1fr);gap:0;max-width:480px;margin:8px auto;
+ border:10px solid #4a240f;border-radius:10px;overflow:hidden;box-shadow:0 18px 36px rgba(0,0,0,.55)}
+.sq{aspect-ratio:1;border:none;border-radius:0;font-size:clamp(22px,6.5vw,38px);padding:0;position:relative}
+.sq.light{background:linear-gradient(145deg,#f3dfc2,#dfc096)}
+.sq.dark{background:linear-gradient(145deg,#8a4b26,#5c3312)}
+.sq.sel{outline:3px solid #ffd166;outline-offset:-3px}
+.sq.dest::after{content:'';position:absolute;inset:34%;border-radius:50%;
+ background:radial-gradient(circle at 35% 30%,#ffe9a8,#e0a832);box-shadow:0 2px 6px rgba(0,0,0,.5)}
+.piece{display:inline-block;width:78%;height:78%;border-radius:50%;line-height:1.55;
+ box-shadow:inset 0 3px 5px rgba(255,255,255,.45),inset 0 -5px 8px rgba(0,0,0,.5),0 5px 9px rgba(0,0,0,.55)}
+.piece.r{background:radial-gradient(circle at 35% 28%,#ff9aa2,#c81e2e 55%,#7a0f1c);color:#ffd166}
+.piece.b{background:radial-gradient(circle at 35% 28%,#6b6f7a,#23252c 55%,#0c0d11);color:#e8d9a8}
+button.main{background:linear-gradient(180deg,#ff8f97,#c81e2e);color:#2a0408;border-color:#7a0f1c;font-weight:700}
+</style></head><body><main class="wrap">
+<a class="back" href="../">← All games</a><h1>Scarlet Checkers</h1>
+<p class="sub">Scarlet against onyx. Captures are mandatory, multi-jumps chain, and reaching the far rank crowns a king that moves both ways. You play scarlet, moving up.</p>
+<div class="card"><div id="board"></div>
+<div class="hud"><span>Scarlet <b id="cr">12</b></span><span>Onyx <b id="cb">12</b></span>
+<span id="msg">Tap a scarlet piece.</span></div>
+<button id="restart" class="main">New game</button></div></main>
+<script src="logic.js"></script><script>
+const L=CheckersLogic,$=id=>document.getElementById(id);
+let s=L.make(),sel=null,busy=false;
+function legalFrom(r,c){return L.moves(s,'r').filter(m=>m.from[0]===r&&m.from[1]===c);}
+function render(){
+ const dests=sel?legalFrom(sel[0],sel[1]):[];
+ $('board').innerHTML=s.board.map((row,r)=>row.map((p,c)=>{
+  const isDest=dests.some(m=>m.to[0]===r&&m.to[1]===c);
+  const cls='sq '+((r+c)%2?'dark':'light')+(sel&&sel[0]===r&&sel[1]===c?' sel':'')+(isDest?' dest':'');
+  const inner=p?'<span class="piece '+L.colorOf(p)+'">'+(p===p.toUpperCase()?'♛':'')+'</span>':'';
+  return '<button class="'+cls+'" data-r="'+r+'" data-c="'+c+'">'+inner+'</button>'}).join('')).join('');
+ document.querySelectorAll('.sq').forEach(el=>el.onclick=()=>tap(+el.dataset.r,+el.dataset.c));
+ const n=L.counts(s);$('cr').textContent=n.r;$('cb').textContent=n.b;
+ const w=L.winner(s);
+ if(w)$('msg').textContent=w==='r'?'Scarlet wins — the board is yours!':'Onyx wins this time. Rematch?';
+}
+function aiTurn(){busy=true;
+ const step=()=>{if(L.winner(s)){busy=false;render();return;}
+  if(s.turn!=='b'){busy=false;render();return;}
+  L.aiMove(s);render();
+  if(s.turn==='b'&&!L.winner(s))setTimeout(step,420); // multi-jump continues
+  else{busy=false;render();}};
+ setTimeout(step,380);}
+function tap(r,c){if(busy||L.winner(s)||s.turn!=='r')return;
+ if(sel){const m=legalFrom(sel[0],sel[1]).find(m=>m.to[0]===r&&m.to[1]===c);
+  if(m){L.apply(s,m);
+   if(s.turn==='r'&&s.mustContinue){sel=s.mustContinue;$('msg').textContent='Jump again!';render();return;}
+   sel=null;$('msg').textContent='Onyx is thinking…';render();aiTurn();return;}}
+ if(L.colorOf(s.board[r][c])==='r'&&legalFrom(r,c).length){sel=[r,c];render();}
+ else if(L.colorOf(s.board[r][c])==='r'){$('msg').textContent='That piece has no legal move — captures are mandatory.';}}
+$('restart').onclick=()=>{s=L.make();sel=null;busy=false;$('msg').textContent='Tap a scarlet piece.';render();};
+render();
+</script></body></html>

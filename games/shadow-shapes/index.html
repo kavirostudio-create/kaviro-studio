@@ -1,0 +1,49 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shadow Shapes — Kaviro Games</title><style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#1e1b2e;color:#f5f0ff;text-align:center}
+main{max-width:760px;margin:0 auto;padding:16px}h1{margin:4px 0;font-size:32px}.sub{opacity:.88;margin:0 0 10px;line-height:1.45}
+.bar{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px 0}
+.pill{background:rgba(127,127,127,.16);border:1px solid rgba(127,127,127,.4);border-radius:999px;padding:6px 14px;font-weight:700}
+button{background:#8b5cf6;color:#fff;border:0;border-radius:999px;padding:9px 18px;font-weight:800;cursor:pointer;font:inherit}
+button.ghost{background:transparent;color:#f5f0ff;border:1px solid #f5f0ff}button:active{transform:translateY(1px)}
+canvas{border-radius:18px;box-shadow:0 14px 44px rgba(0,0,0,.35);max-width:100%;touch-action:none}
+a{color:#8b5cf6}.hint{opacity:.85;font-size:14px;line-height:1.5}#msg{font-weight:800;min-height:24px}
+</style></head><body><main><div>◆ KAVIRO STUDIO</div><h1>Shadow Shapes</h1><p class="sub">The silhouette on the left is hiding a shape. Rotate — and maybe flip — yours until it matches the shadow.</p>
+<div class="bar"><span class="pill">Round <span id="round">1</span>/10</span><span class="pill">Score <span id="score">0</span></span>
+<span class="pill">Best <span id="best">0</span></span><button class="ghost" id="restart">↻ Restart</button></div>
+<canvas id="cv" width="680" height="340"></canvas>
+<div class="bar"><button class="ghost" id="rl">⟲ 15°</button><button class="ghost" id="rr">⟳ 15°</button>
+<button class="ghost" id="flip">⇋ Flip</button><button id="submit">That is the shadow ✓</button></div><div id="msg"></div><p class="hint" id="hint"></p><p><a href="../">← All Kaviro games</a></p></main>
+<script src="logic.js"></script><script>'use strict';var L=window.ShadowShapes,cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+var shape,tAngle,tFlip,yAngle,yFlip,round,score,roundStart,over;
+var best=+localStorage.getItem('shadow-shapes-best')||0;document.getElementById('best').textContent=best;
+document.getElementById('hint').textContent='Match within 10 degrees. Some shadows are mirror images — the flip button is not decoration.';
+function poly(cx,cy,angle,flip,fill){ctx.fillStyle=fill;ctx.beginPath();
+ L.SHAPES[shape].forEach(function(p,i){var q=L.rotatePoint(p,angle,flip);
+  if(i)ctx.lineTo(cx+q[0]*1.55,cy+q[1]*1.55);else ctx.moveTo(cx+q[0]*1.55,cy+q[1]*1.55)});
+ ctx.closePath();ctx.fill()}
+function draw(){ctx.fillStyle='#272242';ctx.fillRect(0,0,680,340);
+ ctx.fillStyle='rgba(255,255,255,.75)';ctx.font='bold 15px system-ui';ctx.textAlign='center';
+ ctx.fillText('THE SHADOW',175,38);ctx.fillText('YOUR SHAPE',505,38);
+ ctx.strokeStyle='rgba(255,255,255,.25)';ctx.beginPath();ctx.moveTo(340,20);ctx.lineTo(340,320);ctx.stroke();
+ poly(175,180,tAngle,tFlip,'#0d0a1a');poly(505,180,yAngle,yFlip,'#a78bfa');
+ document.getElementById('round').textContent=Math.min(10,round);
+ document.getElementById('score').textContent=score}
+function next(){shape=Math.floor(Math.random()*L.SHAPES.length);
+ tAngle=Math.floor(Math.random()*24)*15;tFlip=Math.random()<.4;
+ yAngle=0;yFlip=false;roundStart=Date.now();draw()}
+function reset(){round=1;score=0;over=false;document.getElementById('msg').textContent='';next()}
+document.getElementById('rl').onclick=function(){yAngle=(yAngle+345)%360;draw()};
+document.getElementById('rr').onclick=function(){yAngle=(yAngle+15)%360;draw()};
+document.getElementById('flip').onclick=function(){yFlip=!yFlip;draw()};
+document.getElementById('submit').onclick=function(){if(over)return;
+ var secs=Math.round((Date.now()-roundStart)/1000);
+ if(L.judge(tAngle,yAngle,tFlip,yFlip)){var pts=L.scoreFor(secs);score+=pts;
+  document.getElementById('msg').textContent='✓ Perfect shadow! +'+pts}
+ else document.getElementById('msg').textContent='✕ Not quite — it was '+tAngle+'°'+(tFlip?', flipped':'')+'.';
+ round++;
+ if(round>10){over=true;draw();
+  if(score>best){best=score;localStorage.setItem('shadow-shapes-best',best);document.getElementById('best').textContent=best}
+  document.getElementById('msg').textContent+=' Final score '+score+'.';return}
+ setTimeout(next,900);draw()};
+document.getElementById('restart').onclick=reset;reset();</script></body></html>

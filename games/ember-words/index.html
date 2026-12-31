@@ -1,0 +1,41 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ember Words — Kaviro Games</title><link rel="stylesheet" href="../style.css"><style>
+body{background:radial-gradient(900px 600px at 50% -10%,#3a1d12,#170b06);color:#f6e3d3}
+.sub,.hud{color:#d8b49a}.hud b{color:#ffe9d6}.back{color:#f0a35e}
+.card{background:linear-gradient(160deg,#2a160d,#1a0e07);border-color:#6e3a1e;box-shadow:0 30px 60px rgba(0,0,0,.5)}
+.word{font-size:44px;letter-spacing:.18em;text-align:center;font-weight:700;margin:18px 0;
+text-shadow:0 0 24px rgba(240,140,60,.45)}
+.keys{display:flex;flex-wrap:wrap;gap:7px;justify-content:center}
+.key{width:42px;height:46px;border-radius:10px;border:1px solid #7a4526;cursor:pointer;font-size:18px;
+background:linear-gradient(180deg,#4a2716,#2e170c);color:#ffe9d6}
+.key:disabled{opacity:.28;cursor:default}.key.hit{background:linear-gradient(180deg,#b96a1e,#7a3d08)}
+.flames{font-size:30px;text-align:center;letter-spacing:.2em}
+button{background:linear-gradient(180deg,#a85a1c,#6e3608);color:#fff0df;border-color:#4a2406}</style></head><body><main class="wrap">
+<a class="back" href="../">← All games</a><h1>Ember Words</h1>
+<p class="sub">Guess the hidden word letter by letter. Six wrong guesses and the embers go out.</p>
+<div class="card"><div class="flames" id="flames"></div><div class="word" id="word"></div>
+<div class="keys" id="keys"></div>
+<div class="hud"><span>Misses <b id="misses">0</b>/6</span><span>Best <b id="best">0</b></span><span id="msg"></span></div>
+<button id="restart">New word</button></div></main>
+<script src="logic.js"></script><script>
+let word,guessed,done;let best=+localStorage.getItem('ember-best')||0;
+const $=id=>document.getElementById(id);
+function render(){$('word').textContent=EmberLogic.mask(word,guessed);
+ const m=EmberLogic.misses(word,guessed);$('misses').textContent=m;$('best').textContent=best;
+ $('flames').textContent='🔥'.repeat(6-m)+'·'.repeat(m);
+ const k=$('keys');k.innerHTML='';
+ 'abcdefghijklmnopqrstuvwxyz'.split('').forEach(ch=>{const b=document.createElement('button');
+  b.className='key'+(guessed.includes(ch)&&word.includes(ch)?' hit':'');b.textContent=ch;
+  b.disabled=done||guessed.includes(ch);b.onclick=()=>tap(ch);k.appendChild(b)})}
+function tap(ch){if(done)return;guessed=EmberLogic.guess(word,ch,guessed).guessed;
+ const st=EmberLogic.state(word,guessed);
+ if(st!=='playing'){done=true;
+  if(st==='won'){const s=EmberLogic.score(word,guessed);
+   $('msg').textContent='The word glows — '+s+' points';
+   if(s>best){best=s;localStorage.setItem('ember-best',best)}}
+  else $('msg').textContent='Out of embers. It was “'+word+'”.'}
+ render()}
+document.addEventListener('keydown',e=>{if(/^[a-z]$/.test(e.key))tap(e.key)});
+function reset(){word=EmberLogic.pick();guessed=[];done=false;$('msg').textContent='';render()}
+$('restart').onclick=reset;reset();
+</script></body></html>

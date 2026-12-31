@@ -1,0 +1,46 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Morse Relay — Kaviro Games</title><style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#101a14;color:#ecfdf5;text-align:center}
+main{max-width:760px;margin:0 auto;padding:16px}h1{margin:4px 0;font-size:32px}.sub{opacity:.88;margin:0 0 10px;line-height:1.45}
+.bar{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px 0}
+.pill{background:rgba(127,127,127,.16);border:1px solid rgba(127,127,127,.4);border-radius:999px;padding:6px 14px;font-weight:700}
+button{background:#047857;color:#fff;border:0;border-radius:999px;padding:9px 18px;font-weight:800;cursor:pointer;font:inherit}
+button.ghost{background:transparent;color:#ecfdf5;border:1px solid #ecfdf5}button:active{transform:translateY(1px)}
+canvas{border-radius:18px;box-shadow:0 14px 44px rgba(0,0,0,.35);max-width:100%;touch-action:none}
+a{color:#047857}.hint{opacity:.85;font-size:14px;line-height:1.5}#msg{font-weight:800;min-height:24px}
+</style></head><body><main><div>◆ KAVIRO STUDIO</div><h1>Morse Relay</h1><p class="sub">Sixty seconds on the wire. Read the dots and dashes, tap the letter, keep the streak alive.</p>
+<div class="bar"><span class="pill">Score <span id="score">0</span></span><span class="pill">Streak <span id="streak">0</span></span>
+<span class="pill">Time <span id="time">60</span></span><span class="pill">Best <span id="best">0</span></span>
+<button id="restart">↻ Start</button></div>
+<div id="code" style="font-size:64px;letter-spacing:10px;font-weight:900;padding:26px 0;min-height:120px">· −</div>
+<div class="bar" id="choices"></div><div class="bar"><button class="ghost" id="play">♪ Hear it</button></div><div id="msg"></div><p class="hint" id="hint"></p><p><a href="../">← All Kaviro games</a></p></main>
+<script src="logic.js"></script><script>'use strict';var L=window.MorseRelay,letter,score,streak,timeLeft,timer,playing;
+var best=+localStorage.getItem('morse-relay-best')||0;document.getElementById('best').textContent=best;
+document.getElementById('hint').textContent='Short = dot, long = dash. E is one dot, T is one dash — build from there. Wrong answers cost 3 seconds.';
+function hud(){document.getElementById('score').textContent=score;
+ document.getElementById('streak').textContent=streak;document.getElementById('time').textContent=Math.max(0,timeLeft)}
+function next(){letter=L.LETTERS[Math.floor(Math.random()*26)];
+ document.getElementById('code').textContent=L.CODE[letter].replace(/\./g,'·').replace(/-/g,'−');
+ var box=document.getElementById('choices');box.innerHTML='';
+ L.choicesFor(letter,Math.random).forEach(function(c){var b=document.createElement('button');
+  b.textContent=c;b.style.cssText='font-size:24px;padding:14px 30px';
+  b.onclick=function(){answer(c)};box.appendChild(b)});hud()}
+function answer(c){if(!playing)return;
+ if(c===letter){streak++;score+=L.scoreFor(streak,timeLeft);
+  document.getElementById('msg').textContent='✓ '+letter+' = '+L.CODE[letter];next()}
+ else{streak=0;timeLeft-=3;document.getElementById('msg').textContent='✕ That was '+letter+' ('+L.CODE[letter]+'). −3s';next()}}
+function beep(){try{var ac=new(window.AudioContext||window.webkitAudioContext)(),t=ac.currentTime+.05;
+ L.CODE[letter].split('').forEach(function(s){var o=ac.createOscillator(),g=ac.createGain();
+  o.frequency.value=620;o.connect(g);g.connect(ac.destination);
+  var d=s==='.'?.12:.36;g.gain.setValueAtTime(.18,t);g.gain.setValueAtTime(0,t+d);
+  o.start(t);o.stop(t+d);t+=d+.12})}catch(e){}}
+function reset(){score=0;streak=0;timeLeft=60;playing=true;clearInterval(timer);
+ document.getElementById('msg').textContent='';next();
+ timer=setInterval(function(){timeLeft--;hud();
+  if(timeLeft<=0){playing=false;clearInterval(timer);
+   if(score>best){best=score;localStorage.setItem('morse-relay-best',best);document.getElementById('best').textContent=best}
+   document.getElementById('code').textContent='73';
+   document.getElementById('choices').innerHTML='';
+   document.getElementById('msg').textContent='Time! Final score '+score+'. Tap Start to relay again.'}},1000)}
+document.getElementById('play').onclick=function(){if(playing)beep()};
+document.getElementById('restart').onclick=reset;reset();</script></body></html>

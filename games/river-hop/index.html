@@ -1,0 +1,81 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>River Hop — Kaviro Games</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#12351f;color:#f2fff4;text-align:center}
+main{max-width:480px;margin:0 auto;padding:16px}h1{margin:4px 0;font-size:30px}.sub{opacity:.88;margin:0 0 10px}
+.bar{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px 0}
+.pill{background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:6px 14px;font-weight:600}
+button{background:#ffd94d;border:0;border-radius:999px;padding:9px 18px;font-weight:700;cursor:pointer;font-size:15px}
+canvas{border-radius:18px;box-shadow:0 14px 40px rgba(0,0,0,.5);max-width:100%;touch-action:none}
+.pad{display:grid;grid-template-columns:repeat(3,64px);gap:6px;justify-content:center;margin:12px 0}
+.pad button{padding:14px 0;font-size:20px;background:rgba(255,255,255,.16);color:#fff}
+a{color:#a8ffc0}.hint{opacity:.85;font-size:14px}
+</style></head><body><main>
+<div>🐸 KAVIRO STUDIO</div><h1>River Hop</h1>
+<p class="sub">Hop the frog home: ride the logs, dodge the traffic, beat the clock.</p>
+<div class="bar"><span class="pill">Score <span id="score">0</span></span>
+<span class="pill">Lives <span id="lives">3</span></span><span class="pill">Level <span id="level">1</span></span>
+<span class="pill">⏱ <span id="time">45</span></span><button id="restart">↻ Restart</button></div>
+<canvas id="cv" width="420" height="420"></canvas>
+<div class="pad"><span></span><button data-d="0,-1">▲</button><span></span>
+<button data-d="-1,0">◀</button><button data-d="0,1">▼</button><button data-d="1,0">▶</button></div>
+<p class="hint">Arrow keys / WASD / swipe / buttons. On a log you drift with it — don't drift off!</p>
+<p><a href="../">← All Kaviro games</a></p></main>
+<script src="logic.js"></script><script>
+'use strict';var L=window.RiverHop,cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+var COLS=10,CELL=42,px,py,score,lives,level,timeLeft,lanes,t0,playing,lastTs;
+var CAR_COLORS=['#ff5d5d','#ffd94d','#4dc3ff','#ff9f43','#c792ff'];
+function reset(){score=0;lives=3;level=1;startLevel();playing=true;requestAnimationFrame(frame)}
+function startLevel(){px=4.5;py=9;timeLeft=45;lanes=L.makeLanes(level);t0=performance.now()/1000;lastTs=0;hud()}
+function hud(){['score','lives','level'].forEach(function(id){
+ document.getElementById(id).textContent=window[id]});
+ document.getElementById('time').textContent=Math.max(0,Math.ceil(timeLeft))}
+function die(why){lives--;hud();
+ if(lives<=0){playing=false;draw(why+' Game over — score '+score)}
+ else{px=4.5;py=9;timeLeft=Math.max(timeLeft,20);draw(why)}}
+function hop(dx,dy){if(!playing)return;
+ px=Math.max(0,Math.min(COLS-1,Math.round(px)+dx));py=Math.max(0,Math.min(9,py+dy));
+ if(py===0){score+=L.scoreFor(level,timeLeft);level++;startLevel()}draw()}
+function draw(msg){var t=performance.now()/1000-t0;
+ for(var r=0;r<10;r++){ctx.fillStyle=r===0||r===4||r===9?'#2e7d46':(r<4?'#1463a8':'#333a42');
+  ctx.fillRect(0,r*CELL,420,CELL);
+  if(r>=5&&r<=8){ctx.fillStyle='rgba(255,255,255,.55)';
+   for(var x=6;x<420;x+=42)ctx.fillRect(x,r*CELL+CELL-2,22,3)}}
+ ctx.font='24px system-ui';ctx.textAlign='center';
+ for(var i=0;i<5;i++)ctx.fillText('🌸',(i*2+1)*CELL,CELL-10);
+ lanes.forEach(function(lane,li){L.items(lane,t,COLS).forEach(function(it,ii){
+  var x=it.x*CELL,y=lane.row*CELL;
+  if(lane.type==='log'){ctx.fillStyle='#8a5a2b';
+   ctx.beginPath();ctx.roundRect(x+2,y+8,it.w*CELL-4,CELL-16,12);ctx.fill();
+   ctx.fillStyle='#a9743c';ctx.beginPath();ctx.roundRect(x+8,y+14,it.w*CELL-16,7,4);ctx.fill()}
+  else{ctx.fillStyle=CAR_COLORS[(li+ii)%CAR_COLORS.length];
+   ctx.beginPath();ctx.roundRect(x+3,y+7,it.w*CELL-6,CELL-14,9);ctx.fill();
+   ctx.fillStyle='rgba(20,30,50,.85)';
+   ctx.fillRect(x+it.w*CELL*.3,y+12,it.w*CELL*.4,12);
+   ctx.fillStyle='#fff7ae';var hx=lane.dir>0?x+it.w*CELL-9:x+4;
+   ctx.beginPath();ctx.arc(hx,y+13,3.5,0,7);ctx.arc(hx,y+CELL-13,3.5,0,7);ctx.fill()}})});
+ ctx.font='30px system-ui';ctx.fillText('🐸',(px+.5)*CELL,py*CELL+33);
+ if(msg){ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(0,180,420,60);
+  ctx.fillStyle='#fff';ctx.font='bold 21px system-ui';ctx.fillText(msg,210,218)}}
+function frame(ts){if(!playing)return;
+ var dt=lastTs?Math.min(.05,(ts-lastTs)/1000):0;lastTs=ts;
+ timeLeft-=dt;if(timeLeft<=0){die('⏱ Time up!');if(!playing)return;timeLeft=45}
+ var t=performance.now()/1000-t0;
+ var lane=lanes.find(function(l){return l.row===py});
+ if(lane&&lane.type==='log'){if(L.onItem(lane,t,px,COLS)){px+=lane.dir*lane.speed*dt;
+   if(px<-0.6||px>COLS-0.4){die('🌊 Swept away!');if(!playing)return}}
+  else{die('💦 Splash!');if(!playing)return}}
+ if(lane&&lane.type==='car'&&L.onItem(lane,t,px,COLS)){die('🚗 Squished!');if(!playing)return}
+ hud();draw();requestAnimationFrame(frame)}
+document.addEventListener('keydown',function(e){var m={ArrowUp:[0,-1],w:[0,-1],ArrowDown:[0,1],s:[0,1],
+ ArrowLeft:[-1,0],a:[-1,0],ArrowRight:[1,0],d:[1,0]}[e.key];
+ if(m){e.preventDefault();hop(m[0],m[1])}});
+document.querySelectorAll('.pad button').forEach(function(b){
+ b.onclick=function(){var d=b.dataset.d.split(',').map(Number);hop(d[0],d[1])}});
+var sx,sy;cv.addEventListener('pointerdown',function(e){sx=e.clientX;sy=e.clientY});
+cv.addEventListener('pointerup',function(e){var dx=e.clientX-sx,dy=e.clientY-sy;
+ if(Math.max(Math.abs(dx),Math.abs(dy))<18)return;
+ if(Math.abs(dx)>Math.abs(dy))hop(dx>0?1:-1,0);else hop(0,dy>0?1:-1)});
+document.getElementById('restart').onclick=reset;reset();
+</script></body></html>

@@ -1,0 +1,90 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bakery Rush — Kaviro Games</title><style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#fdf3e3;color:#4a2c14;text-align:center}
+main{max-width:760px;margin:0 auto;padding:16px}h1{margin:4px 0;font-size:32px}.sub{opacity:.85;margin:0 0 10px}
+.bar{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px 0}
+.pill{background:#fff;border:1px solid #ecd9b8;border-radius:999px;padding:6px 14px;font-weight:700}
+button{background:#b45f06;color:#fff;border:0;border-radius:999px;padding:10px 18px;font-weight:800;cursor:pointer;font:inherit}
+button:active{transform:translateY(1px)}
+.queue{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:14px 0}
+.cust{background:#fffdf7;border:2px solid #ecd9b8;border-radius:16px;padding:14px;cursor:pointer;text-align:left}
+.cust.sel{border-color:#b45f06;box-shadow:0 8px 24px rgba(180,95,6,.18)}
+.cust h3{margin:0 0 6px}.order{color:#7a5a33;line-height:1.5;min-height:44px}
+.meter{height:8px;background:#f3e2c2;border-radius:99px;overflow:hidden;margin-top:8px}
+.meter i{display:block;height:100%;background:linear-gradient(90deg,#e8a33d,#b45f06)}
+.tray{background:#fff;border:2px dashed #d9b978;border-radius:16px;padding:14px;min-height:58px;font-weight:700}
+.menu{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:12px 0}
+.menu button{background:#fff;color:#4a2c14;border:1px solid #d9b978}
+a{color:#b45f06}.hint{opacity:.8;font-size:14px}.msg{font-weight:800;min-height:24px}
+</style></head><body><main>
+<div>◆ KAVIRO STUDIO</div><h1>Bakery Rush</h1>
+<p class="sub">Three customers, exact orders, shrinking patience. Build the tray, serve it hot.</p>
+<div class="bar"><span class="pill">Score <span id="score">0</span></span>
+<span class="pill">Best <span id="best">0</span></span><span class="pill">Served <span id="served">0</span></span>
+<span class="pill">♥ <span id="lives">3</span></span><span class="pill">Level <span id="level">1</span></span>
+<button id="restart">↻ Open shop</button></div>
+<div class="queue" id="queue"></div>
+<div class="tray" id="tray">Tray is empty — tap pastries below (keys 1–6).</div>
+<div class="menu" id="menu"></div>
+<div class="bar"><button id="serve">Serve selected (Enter)</button>
+<button id="clear" style="background:#8a6d3b">Clear tray (⌫)</button></div>
+<p class="msg" id="msg"></p>
+<p class="hint">Click a customer to select them. Exact order only — extras ruin the tray. Three walk-outs close the shop.</p>
+<p><a href="../">← All Kaviro games</a></p></main>
+<script src="logic.js"></script><script>
+'use strict';var L=window.BakeryRush,names=['Marta','Jonas','Priya','Leo','Aisha','Tom','Nora','Felix'];
+var customers,selected,tray,score,served,lives,combo,playing,lastTs;
+var best=+localStorage.getItem('bakery-rush-best')||0;
+document.getElementById('best').textContent=best;
+function newCustomer(){var lv=L.levelFor(served);
+ return{name:names[Math.floor(Math.random()*names.length)],
+  order:L.makeOrder(Math.random,lv),patience:L.patienceFor(lv),max:L.patienceFor(lv)}}
+function reset(){served=0;score=0;lives=3;combo=0;selected=0;tray=[];playing=true;lastTs=0;
+ customers=[newCustomer(),newCustomer(),newCustomer()];
+ document.getElementById('msg').textContent='';render();requestAnimationFrame(frame)}
+function hud(){document.getElementById('score').textContent=score;
+ document.getElementById('served').textContent=served;
+ document.getElementById('lives').textContent=lives;
+ document.getElementById('level').textContent=L.levelFor(served)}
+function render(){hud();var q=document.getElementById('queue');q.innerHTML='';
+ customers.forEach(function(c,i){var d=document.createElement('div');
+  d.className='cust'+(i===selected?' sel':'');
+  d.innerHTML='<h3>'+c.name+'</h3><div class="order">'+c.order.join(' · ')+'</div>'+
+   '<div class="meter"><i style="width:'+Math.max(0,c.patience/c.max*100)+'%"></i></div>';
+  d.onclick=function(){selected=i;render()};q.appendChild(d)});
+ document.getElementById('tray').textContent=tray.length?
+  'Tray: '+tray.join(' · '):'Tray is empty — tap pastries below (keys 1–6).'}
+var menu=document.getElementById('menu');
+L.MENU.forEach(function(item,i){var b=document.createElement('button');
+ b.textContent=(i+1)+' '+item;
+ b.onclick=function(){if(playing&&tray.length<6){tray.push(item);render()}};
+ menu.appendChild(b)});
+function serve(){if(!playing)return;var c=customers[selected];
+ if(L.sameOrder(tray,c.order)){combo++;served++;
+  score+=L.scoreFor(c.order,c.patience,combo);
+  document.getElementById('msg').textContent='✓ '+c.name+' is delighted. Combo ×'+combo;
+  customers[selected]=newCustomer()}
+ else{combo=0;document.getElementById('msg').textContent='✕ That is not '+c.name+'’s order.'}
+ tray=[];render()}
+function frame(ts){if(!playing)return;
+ var dt=lastTs?Math.min(.05,(ts-lastTs)/1000):0;lastTs=ts;var changed=false;
+ customers.forEach(function(c,i){c.patience-=dt;
+  if(c.patience<=0){lives--;combo=0;changed=true;
+   document.getElementById('msg').textContent='💨 '+c.name+' walked out.';
+   customers[i]=newCustomer()}});
+ if(lives<=0){playing=false;
+  if(score>best){best=score;localStorage.setItem('bakery-rush-best',best);
+   document.getElementById('best').textContent=best}
+  document.getElementById('msg').textContent='Shop closed. Score '+score+' — open again?';
+  render();return}
+ render();requestAnimationFrame(frame)}
+document.getElementById('serve').onclick=serve;
+document.getElementById('clear').onclick=function(){tray=[];render()};
+document.getElementById('restart').onclick=reset;
+document.addEventListener('keydown',function(e){
+ if(e.key>='1'&&e.key<='6'){var item=L.MENU[+e.key-1];
+  if(playing&&tray.length<6){tray.push(item);render()}}
+ else if(e.key==='Enter')serve();
+ else if(e.key==='Backspace'){e.preventDefault();tray.pop();render()}});
+reset();
+</script></body></html>

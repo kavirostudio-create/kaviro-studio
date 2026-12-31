@@ -1,0 +1,76 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lexicon Steps — Kaviro Games</title><style>
+*{box-sizing:border-box}body{margin:0;font-family:Georgia,serif;background:#17301f;color:#f5efdc;text-align:center}
+main{max-width:680px;margin:0 auto;padding:18px}h1{margin:4px 0;font-size:34px}.sub{opacity:.87;margin:0 0 12px;font-family:system-ui,sans-serif}
+.bar{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px 0;font-family:system-ui,sans-serif}
+.pill{background:rgba(255,255,255,.08);border:1px solid rgba(245,239,220,.35);border-radius:999px;padding:6px 14px;font-weight:700}
+button{background:#d9a441;color:#241a05;border:0;border-radius:999px;padding:10px 20px;font-weight:800;cursor:pointer;font-family:system-ui,sans-serif}
+.chain{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:18px 0}
+.word{background:#f5efdc;color:#17301f;border-radius:12px;padding:12px 16px;font-size:24px;font-weight:800;letter-spacing:.14em}
+.word.target{background:transparent;color:#d9a441;border:2px dashed #d9a441}
+.arrow{align-self:center;color:#d9a441;font-size:20px}
+input{font:inherit;font-size:22px;letter-spacing:.2em;text-transform:uppercase;text-align:center;
+ border-radius:12px;border:2px solid #d9a441;background:#0f2416;color:#f5efdc;padding:10px;width:200px}
+.msg{font-family:system-ui,sans-serif;font-weight:700;min-height:24px}
+a{color:#ffd98a}.hint{opacity:.82;font-size:14px;font-family:system-ui,sans-serif}
+</style></head><body><main>
+<div>◆ KAVIRO STUDIO</div><h1>Lexicon Steps</h1>
+<p class="sub">Walk from the first word to the target, changing exactly one letter per step. Every step must be a real word.</p>
+<div class="bar"><span class="pill">Puzzle <span id="puzzle">1</span>/6</span>
+<span class="pill">Moves <span id="moves">0</span> · par <span id="par">0</span></span>
+<span class="pill">Score <span id="score">0</span></span><span class="pill">Best <span id="best">0</span></span></div>
+<div class="chain" id="chain"></div>
+<div class="bar"><input id="guess" maxlength="5" autocomplete="off" aria-label="Next word">
+<button id="step">Step →</button><button id="hintBtn">Hint (−80)</button>
+<button id="undo">Undo</button><button id="next">↻ New puzzle</button></div>
+<p class="msg" id="msg"></p>
+<p class="hint">Example: CAT → COT → DOT → DOG. Fewer moves than par is impossible; matching par is mastery.</p>
+<p><a href="../">← All Kaviro games</a></p></main>
+<script src="logic.js"></script><script>
+'use strict';var L=window.LexiconSteps,idx,chain,hints,done,score;
+var best=+localStorage.getItem('lexicon-steps-best')||0;
+document.getElementById('best').textContent=best;
+function setup(i){idx=((i%L.PUZZLES.length)+L.PUZZLES.length)%L.PUZZLES.length;
+ chain=[L.PUZZLES[idx].from];hints=0;done=false;score=0;
+ document.getElementById('msg').textContent='';
+ document.getElementById('guess').value='';render()}
+function render(){var p=L.PUZZLES[idx];
+ document.getElementById('puzzle').textContent=idx+1;
+ document.getElementById('moves').textContent=chain.length-1;
+ document.getElementById('par').textContent=L.par(p);
+ document.getElementById('score').textContent=score;
+ var el=document.getElementById('chain');el.innerHTML='';
+ chain.forEach(function(w,i){if(i>0){var a=document.createElement('span');
+   a.className='arrow';a.textContent='→';el.appendChild(a)}
+  var d=document.createElement('span');d.className='word';d.textContent=w;el.appendChild(d)});
+ if(!done){var a=document.createElement('span');a.className='arrow';a.textContent='⇢';el.appendChild(a);
+  var t=document.createElement('span');t.className='word target';t.textContent=p.to;el.appendChild(t)}}
+function step(){if(done)return;var p=L.PUZZLES[idx];
+ var w=document.getElementById('guess').value.toUpperCase().trim();
+ var msg=document.getElementById('msg');
+ if(w.length!==p.from.length){msg.textContent='Needs '+p.from.length+' letters.';return}
+ if(chain.indexOf(w)>=0){msg.textContent='Already visited '+w+'.';return}
+ if(!L.isValidStep(chain[chain.length-1],w)){
+  msg.textContent=L.diffCount(chain[chain.length-1],w)!==1?
+   'Change exactly one letter from '+chain[chain.length-1]+'.':
+   w+' is not in the lexicon — try another step.';return}
+ chain.push(w);document.getElementById('guess').value='';msg.textContent='';
+ if(w===p.to){done=true;score=L.scoreFor(p,chain.length-1,hints);
+  if(score>best){best=score;localStorage.setItem('lexicon-steps-best',best);
+   document.getElementById('best').textContent=best}
+  msg.textContent='★ Ladder complete in '+(chain.length-1)+' moves (par '+L.par(p)+'). Score '+score+'.'}
+ render();document.getElementById('guess').focus()}
+document.getElementById('step').onclick=step;
+document.getElementById('guess').addEventListener('keydown',function(e){
+ if(e.key==='Enter')step()});
+document.getElementById('hintBtn').onclick=function(){if(done)return;var p=L.PUZZLES[idx];
+ var cur=chain[chain.length-1],at=p.path.indexOf(cur);
+ hints++;
+ document.getElementById('msg').textContent=at>=0&&at<p.path.length-1?
+  'Hint: try '+p.path[at+1]+'.':'Hint: undo toward '+p.from+' and follow the par path.';
+ render()};
+document.getElementById('undo').onclick=function(){
+ if(chain.length>1&&!done){chain.pop();render()}};
+document.getElementById('next').onclick=function(){setup(idx+1)};
+setup(Math.floor(Math.random()*L.PUZZLES.length));
+</script></body></html>

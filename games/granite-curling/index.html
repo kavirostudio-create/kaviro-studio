@@ -1,0 +1,55 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Granite Curling — Kaviro Games</title><style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#e8eef4;color:#16283a;text-align:center}
+main{max-width:760px;margin:0 auto;padding:16px}h1{margin:4px 0;font-size:32px}.sub{opacity:.88;margin:0 0 10px;line-height:1.45}
+.bar{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px 0}
+.pill{background:rgba(127,127,127,.16);border:1px solid rgba(127,127,127,.4);border-radius:999px;padding:6px 14px;font-weight:700}
+button{background:#b91c1c;color:#fff;border:0;border-radius:999px;padding:9px 18px;font-weight:800;cursor:pointer;font:inherit}
+button.ghost{background:transparent;color:#16283a;border:1px solid #16283a}button:active{transform:translateY(1px)}
+canvas{border-radius:18px;box-shadow:0 14px 44px rgba(0,0,0,.35);max-width:100%;touch-action:none}
+a{color:#b91c1c}.hint{opacity:.85;font-size:14px;line-height:1.5}#msg{font-weight:800;min-height:24px}
+</style></head><body><main><div>◆ KAVIRO STUDIO</div><h1>Granite Curling</h1><p class="sub">Slide six granite stones into the house. Closest stones score — and yes, you may knock theirs out.</p>
+<div class="bar"><span class="pill">Stones left <span id="left">6</span></span><span class="pill">Best end <span id="best">0</span></span>
+<button id="restart">↻ New end</button></div>
+<canvas id="cv" width="680" height="440"></canvas><div id="msg"></div><p class="hint" id="hint"></p><p><a href="../">← All Kaviro games</a></p></main>
+<script src="logic.js"></script><script>'use strict';var L=window.GraniteCurling,cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+var HX=340,HY=118,stones,left,moving,drag,aim,over;
+var best=+localStorage.getItem('granite-curling-best')||0;document.getElementById('best').textContent=best;
+document.getElementById('hint').textContent='Drag back from your stone to aim (longer drag = harder throw), release to slide. Red stones are yours, blue are the opposition.';
+function reset(){left=6;moving=null;drag=null;over=false;
+ stones=[{x:HX-38,y:HY+16,vx:0,vy:0,mine:false},{x:HX+52,y:HY-30,vx:0,vy:0,mine:false},
+         {x:HX+8,y:HY+62,vx:0,vy:0,mine:false}];
+ document.getElementById('msg').textContent='Your throw.';draw()}
+function draw(){ctx.fillStyle='#dbe9f4';ctx.fillRect(0,0,680,440);
+ ctx.strokeStyle='rgba(22,40,58,.18)';for(var i=0;i<9;i++){ctx.beginPath();ctx.moveTo(0,i*55);ctx.lineTo(680,i*55);ctx.stroke()}
+ [[86,'#2563eb'],[58,'#f8fafc'],[32,'#dc2626'],[13,'#f8fafc']].forEach(function(r){
+  ctx.fillStyle=r[1];ctx.beginPath();ctx.arc(HX,HY,r[0],0,7);ctx.fill()});
+ stones.forEach(function(s){ctx.fillStyle=s.mine?'#b91c1c':'#1d4ed8';
+  ctx.beginPath();ctx.arc(s.x,s.y,19,0,7);ctx.fill();
+  ctx.fillStyle='rgba(255,255,255,.85)';ctx.beginPath();ctx.arc(s.x,s.y,8,0,7);ctx.fill()});
+ if(left>0&&!moving&&!over){ctx.fillStyle='#b91c1c';ctx.beginPath();ctx.arc(HX,392,19,0,7);ctx.fill();
+  ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(HX,392,8,0,7);ctx.fill();
+  if(drag){ctx.strokeStyle='#b91c1c';ctx.lineWidth=4;ctx.setLineDash([8,7]);ctx.beginPath();
+   ctx.moveTo(HX,392);ctx.lineTo(HX+(HX-drag.x)*1.6,392+(392-drag.y)*1.6);ctx.stroke();ctx.setLineDash([])}}
+ document.getElementById('left').textContent=left}
+function pos(e){var r=cv.getBoundingClientRect();
+ return{x:(e.clientX-r.left)*680/r.width,y:(e.clientY-r.top)*440/r.height}}
+cv.addEventListener('pointerdown',function(e){if(moving||over||!left)return;drag=pos(e);draw()});
+cv.addEventListener('pointermove',function(e){if(drag){drag=pos(e);draw()}});
+cv.addEventListener('pointerup',function(e){if(!drag)return;var p=pos(e);
+ var vx=(HX-p.x)*2.4,vy=(392-p.y)*2.4;drag=null;
+ if(Math.hypot(vx,vy)<60){draw();return}
+ moving={x:HX,y:392,vx:vx,vy:vy,mine:true};stones.push(moving);left--;requestAnimationFrame(frame)});
+function frame(){var any=false;
+ stones=stones.map(function(s){if(Math.hypot(s.vx,s.vy)>2){any=true;return L.stepStone(s,.016)}return s});
+ for(var i=0;i<stones.length;i++)for(var j=i+1;j<stones.length;j++){
+  var pair=L.collide(stones[i],stones[j]);stones[i]=pair[0];stones[j]=pair[1]}
+ stones=stones.filter(function(s){return s.x>-30&&s.x<710&&s.y>-30&&s.y<470});
+ draw();
+ if(any)requestAnimationFrame(frame);
+ else{moving=null;
+  if(!left){over=true;var pts=L.endScore(stones,HX,HY);
+   if(pts>best){best=pts;localStorage.setItem('granite-curling-best',best);document.getElementById('best').textContent=best}
+   document.getElementById('msg').textContent='End over — you score '+pts+' point'+(pts===1?'':'s')+'.'}
+  else document.getElementById('msg').textContent='Your throw ('+left+' left).';draw()}}
+document.getElementById('restart').onclick=reset;reset();</script></body></html>

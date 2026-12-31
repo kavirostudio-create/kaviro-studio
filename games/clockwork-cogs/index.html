@@ -1,0 +1,32 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Clockwork Cogs — Kaviro Games</title><link rel="stylesheet" href="../style.css"><style>
+body{background:radial-gradient(900px 600px at 50% -10%,#33251a,#150e08);color:#f7ead2}
+.sub,.hud{color:#cdb493}.hud b{color:#fff3d6}.back{color:#e8c96a}
+.card{background:linear-gradient(160deg,#2a1e12,#190f07);border-color:#7a5a2e;box-shadow:0 30px 60px rgba(0,0,0,.55)}
+.board{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;max-width:460px;margin:0 auto}
+.cog{aspect-ratio:1;border-radius:50%;cursor:pointer;display:grid;place-items:center;font-size:52px;color:#3a2a10;
+background:radial-gradient(circle at 36% 30%,#fff3d6,#d9a441 48%,#7a5212);
+box-shadow:0 10px 20px rgba(0,0,0,.5),inset 0 -8px 14px rgba(90,55,0,.55);transition:transform .25s}
+.cog.aligned{box-shadow:0 0 24px rgba(242,201,76,.8),0 10px 20px rgba(0,0,0,.5)}
+button{background:linear-gradient(180deg,#c99a2e,#8a6414);color:#fff8dc;border-color:#5f470f}</style></head><body><main class="wrap">
+<a class="back" href="../">← All games</a><h1>Clockwork Cogs</h1>
+<p class="sub">Tap a brass cog: it turns clockwise, its neighbours turn back. Align every marker to the top.</p>
+<div class="card"><div class="board" id="board"></div>
+<div class="hud"><span>Moves <b id="moves">0</b></span><span>Aligned <b id="aligned">0</b>/16</span><span>Best <b id="best">0</b></span><span id="msg"></span></div>
+<button id="restart">Wind up a new clock</button></div></main>
+<script src="logic.js"></script><script>
+const L=CogsLogic,$=id=>document.getElementById(id);
+let board,moves,start,done,best=+localStorage.getItem('cogs-best')||0;
+function render(){const el=$('board');el.innerHTML='';
+ board.forEach((row,r)=>row.forEach((v,c)=>{const d=document.createElement('div');
+  d.className='cog'+(v===0?' aligned':'');d.textContent='⚙';
+  d.style.transform='rotate('+(v*90)+'deg)';d.title='marker '+(v*90)+'°';
+  d.onclick=()=>tap(r,c);el.appendChild(d)}));
+ $('moves').textContent=moves;$('aligned').textContent=L.aligned(board);$('best').textContent=best}
+function tap(r,c){if(done)return;board=L.turn(board,r,c,1);moves++;
+ if(L.solved(board)){done=true;const s=L.score(moves,Math.round((Date.now()-start)/1000));
+  $('msg').textContent='The clock ticks again — '+s+' points';
+  if(s>best){best=s;localStorage.setItem('cogs-best',best)}}render()}
+function reset(){board=L.make();moves=0;done=false;start=Date.now();$('msg').textContent='';render()}
+$('restart').onclick=reset;reset();
+</script></body></html>

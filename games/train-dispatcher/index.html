@@ -1,0 +1,97 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Train Dispatcher — Kaviro Games</title><style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#1c2430;color:#eef2f7;text-align:center}
+main{max-width:720px;margin:0 auto;padding:16px}h1{margin:4px 0;font-size:32px}.sub{opacity:.87;margin:0 0 10px}
+.bar{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px 0}
+.pill{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:6px 14px;font-weight:700}
+button{background:#eef2f7;color:#1c2430;border:0;border-radius:999px;padding:9px 20px;font-weight:800;cursor:pointer;font:inherit}
+canvas{border-radius:18px;box-shadow:0 14px 44px rgba(0,0,0,.55);max-width:100%;touch-action:none;cursor:pointer;background:#26313f}
+a{color:#93c5fd}.hint{opacity:.85;font-size:14px}
+</style></head><body><main>
+<div>◆ KAVIRO STUDIO</div><h1>Train Dispatcher</h1>
+<p class="sub">One junction, three stations. Set the switch so every train reaches its colour.</p>
+<div class="bar"><span class="pill">Score <span id="score">0</span></span>
+<span class="pill">Best <span id="best">0</span></span><span class="pill">Routed <span id="routed">0</span></span>
+<span class="pill">✕ <span id="strikes">0</span>/3</span>
+<button id="restart">↻ New shift</button></div>
+<canvas id="cv" width="680" height="440"></canvas>
+<p class="hint">← → or tap left/right half to move the switch. The highlighted track is where the next train goes.</p>
+<p><a href="../">← All Kaviro games</a></p></main>
+<script src="logic.js"></script><script>
+'use strict';var L=window.TrainDispatcher,cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+var W=cv.width,H=cv.height,COL={crimson:'#e11d48',azure:'#0284c7',emerald:'#059669'};
+var STX=[130,340,550],JUNC={x:340,y:300};
+var trains,switchPos,score,routed,strikes,combo,playing,spawnIn,lastTs,flash;
+var best=+localStorage.getItem('train-dispatcher-best')||0;
+document.getElementById('best').textContent=best;
+function reset(){trains=[];switchPos=1;score=0;routed=0;strikes=0;combo=0;
+ playing=true;spawnIn=.4;lastTs=0;flash='';hud();draw();requestAnimationFrame(frame)}
+function hud(){document.getElementById('score').textContent=score;
+ document.getElementById('routed').textContent=routed;
+ document.getElementById('strikes').textContent=strikes}
+function trackPoint(t){
+ // t 0..1 along a train's journey: entry bottom -> junction -> its station.
+ var destX=STX[t.dest];
+ if(t.t<.55){var k=t.t/.55;return{x:340,y:H-10-(H-10-JUNC.y)*k}}
+ var k2=(t.t-.55)/.45;
+ return{x:JUNC.x+(destX-JUNC.x)*k2*k2*(3-2*k2),y:JUNC.y-(JUNC.y-86)*k2}}
+function draw(msg){ctx.fillStyle='#26313f';ctx.fillRect(0,0,W,H);
+ ctx.fillStyle='rgba(255,255,255,.05)';
+ for(var i=0;i<26;i++)ctx.fillRect((i*149)%W,(i*83)%H,54,3);
+ L.STATIONS.forEach(function(name,i){
+  ctx.fillStyle=COL[name];ctx.beginPath();
+  ctx.roundRect(STX[i]-78,18,156,58,14);ctx.fill();
+  ctx.fillStyle='#fff';ctx.font='bold 17px system-ui';ctx.textAlign='center';
+  ctx.fillText(name.toUpperCase(),STX[i],52);
+  ctx.strokeStyle=i===switchPos?'#fde68a':'rgba(238,242,247,.4)';
+  ctx.lineWidth=i===switchPos?6:3;ctx.beginPath();
+  ctx.moveTo(JUNC.x,JUNC.y);ctx.quadraticCurveTo(JUNC.x,150,STX[i],82);ctx.stroke()});
+ ctx.strokeStyle='rgba(238,242,247,.55)';ctx.lineWidth=5;ctx.beginPath();
+ ctx.moveTo(340,H);ctx.lineTo(JUNC.x,JUNC.y);ctx.stroke();
+ ctx.fillStyle='#fde68a';ctx.beginPath();ctx.arc(JUNC.x,JUNC.y,13,0,7);ctx.fill();
+ ctx.fillStyle='#1c2430';ctx.font='bold 14px system-ui';ctx.textAlign='center';
+ ctx.fillText('⇄',JUNC.x,JUNC.y+5);
+ trains.forEach(function(t){var p=trackPoint(t);
+  ctx.save();ctx.translate(p.x,p.y);
+  ctx.fillStyle=COL[t.colour];ctx.beginPath();ctx.roundRect(-30,-17,60,34,9);ctx.fill();
+  ctx.fillStyle='rgba(255,255,255,.92)';
+  [-19,-6,7].forEach(function(dx){ctx.fillRect(dx,-10,10,11)});
+  ctx.fillStyle='#111827';ctx.beginPath();
+  ctx.arc(-17,18,6,0,7);ctx.arc(17,18,6,0,7);ctx.fill();ctx.restore()});
+ if(flash){ctx.fillStyle='#fde68a';ctx.font='bold 20px system-ui';ctx.textAlign='center';
+  ctx.fillText(flash,W/2,H-18)}
+ if(msg){ctx.fillStyle='rgba(15,23,32,.78)';ctx.fillRect(0,0,W,H);
+  ctx.fillStyle='#fff';ctx.font='bold 32px system-ui';ctx.textAlign='center';
+  ctx.fillText(msg,W/2,H/2-8);ctx.font='17px system-ui';
+  ctx.fillText('Score '+score+' · routed '+routed+' · tap for a new shift',W/2,H/2+28)}
+ hud()}
+function frame(ts){if(!playing)return;
+ var dt=lastTs?Math.min(.033,(ts-lastTs)/1000):0;lastTs=ts;
+ spawnIn-=dt;
+ if(spawnIn<=0){trains.push({colour:L.STATIONS[Math.floor(Math.random()*3)],
+   t:0,dest:1,decided:false});
+  spawnIn=L.spawnGapFor(routed,Math.random)}
+ var speed=L.speedFor(routed);
+ trains.forEach(function(t){t.t+=dt*speed/430;
+  if(!t.decided&&t.t>=.55){t.decided=true;t.dest=switchPos;
+   if(L.judge(t.colour,switchPos)){combo++;routed++;score+=L.scoreFor(combo);
+    flash='✓ '+t.colour+' routed'}
+   else{combo=0;strikes++;flash='✕ '+t.colour+' sent to '+L.destinationFor(switchPos)}}});
+ trains=trains.filter(function(t){return t.t<1.02});
+ if(strikes>=3){playing=false;
+  if(score>best){best=score;localStorage.setItem('train-dispatcher-best',best);
+   document.getElementById('best').textContent=best}
+  draw('🚦 Shift over');return}
+ draw();requestAnimationFrame(frame)}
+function move(delta){if(!playing){reset();return}
+ switchPos=L.moveSwitch(switchPos,delta);draw()}
+cv.addEventListener('pointerdown',function(e){e.preventDefault();
+ if(!playing){reset();return}
+ var r=cv.getBoundingClientRect(),x=(e.clientX-r.left)*W/r.width;
+ move(x<W/2?-1:1)});
+document.addEventListener('keydown',function(e){
+ if(e.key==='ArrowLeft'){e.preventDefault();move(-1)}
+ else if(e.key==='ArrowRight'){e.preventDefault();move(1)}});
+document.getElementById('restart').onclick=reset;
+reset();
+</script></body></html>

@@ -1,0 +1,63 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Star Chart — Kaviro Games</title><style>
+*{box-sizing:border-box}body{margin:0;font-family:Georgia,serif;background:#0d1530;color:#f3ecd8;text-align:center}
+main{max-width:720px;margin:0 auto;padding:16px}h1{margin:4px 0;font-size:32px;letter-spacing:.04em}.sub{opacity:.85;margin:0 0 10px;font-family:system-ui,sans-serif}
+.bar{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px 0;font-family:system-ui,sans-serif}
+.pill{background:rgba(255,255,255,.08);border:1px solid rgba(243,236,216,.35);border-radius:999px;padding:6px 14px;font-weight:600}
+button{background:#f3ecd8;color:#0d1530;border:0;border-radius:999px;padding:9px 20px;font-weight:800;cursor:pointer;font-family:system-ui,sans-serif}
+canvas{border-radius:18px;box-shadow:0 14px 44px rgba(0,0,0,.6);max-width:100%;touch-action:none;cursor:pointer;background:#101c42}
+a{color:#ffd98a}.hint{opacity:.8;font-size:14px;font-family:system-ui,sans-serif}
+</style></head><body><main>
+<div>✦ KAVIRO STUDIO</div><h1>Star Chart</h1>
+<p class="sub">Connect the stars in number order and draw the constellation before the sky fades.</p>
+<div class="bar"><span class="pill">Level <span id="level">1</span></span>
+<span class="pill">Score <span id="score">0</span></span><span class="pill">Best <span id="best">0</span></span>
+<span class="pill">⏱ <span id="time">0</span>s</span><button id="restart">↻ New chart</button></div>
+<canvas id="cv" width="680" height="420"></canvas>
+<p class="hint">Click / tap the pulsing next star. Wrong stars cost 40 points. Finish to chart a bigger sky.</p>
+<p><a href="../">← All Kaviro games</a></p></main>
+<script src="logic.js"></script><script>
+'use strict';var L=window.StarChart,cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+var W=cv.width,H=cv.height,level,stars,next,mistakes,started,score,done,shake;
+var best=+localStorage.getItem('star-chart-best')||0;
+document.getElementById('best').textContent=best;
+function reset(lv){level=lv||1;stars=L.makeStars(Math.random,L.starsForLevel(level),W,H);
+ next=0;mistakes=0;started=Date.now();score=0;done=false;shake=0;hud();draw()}
+function hud(){document.getElementById('level').textContent=level;
+ document.getElementById('score').textContent=score;
+ document.getElementById('time').textContent=Math.floor((Date.now()-started)/1000)}
+function draw(){var g=ctx.createRadialGradient(W/2,H/2,60,W/2,H/2,W*.75);
+ g.addColorStop(0,'#1a2a5e');g.addColorStop(1,'#0a1128');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+ ctx.fillStyle='rgba(255,255,255,.55)';
+ for(var i=0;i<90;i++){ctx.globalAlpha=.25+((i*37)%60)/100;ctx.fillRect((i*173)%W,(i*97)%H,2,2)}
+ ctx.globalAlpha=1;
+ ctx.strokeStyle='rgba(255,217,138,.9)';ctx.lineWidth=2.5;ctx.beginPath();
+ for(var j=0;j<next;j++){var s=stars[j];if(j===0)ctx.moveTo(s.x,s.y);else ctx.lineTo(s.x,s.y)}
+ ctx.stroke();
+ stars.forEach(function(s,i){var pulse=i===next&&!done?1+Math.sin(Date.now()/220)*.25:1;
+  var sg=ctx.createRadialGradient(s.x-2,s.y-2,1,s.x,s.y,s.r*2.2*pulse);
+  sg.addColorStop(0,'#ffffff');sg.addColorStop(.4,i<next?'#ffd98a':'#cdd8ff');sg.addColorStop(1,'rgba(205,216,255,0)');
+  ctx.fillStyle=sg;ctx.beginPath();ctx.arc(s.x,s.y,s.r*2.2*pulse,0,7);ctx.fill();
+  ctx.fillStyle='#0d1530';ctx.font='bold 11px system-ui';ctx.textAlign='center';
+  ctx.fillText(i+1,s.x,s.y+4)});
+ if(done){ctx.fillStyle='rgba(8,12,30,.72)';ctx.fillRect(0,0,W,H);
+  ctx.fillStyle='#f3ecd8';ctx.font='bold 34px Georgia';ctx.textAlign='center';
+  ctx.fillText('✦ Constellation charted',W/2,H/2-10);
+  ctx.font='18px system-ui';ctx.fillText('Score '+score+' · tap for level '+(level+1),W/2,H/2+28)}
+ hud()}
+function tick(){draw();if(!done)requestAnimationFrame(tick)}
+function tap(x,y){if(done){reset(level+1);requestAnimationFrame(tick);return}
+ var idx=L.nearestStar(stars,x,y,44),verdict=L.judgeClick(next,idx);
+ if(verdict==='advance'){next++;
+  score=L.scoreFor(next,(Date.now()-started)/1000,mistakes,level);
+  if(next>=stars.length){done=true;
+   if(score>best){best=score;localStorage.setItem('star-chart-best',best);
+    document.getElementById('best').textContent=best}}}
+ else if(verdict==='wrong'){mistakes++;score=Math.max(0,score-40)}
+ draw()}
+cv.addEventListener('pointerdown',function(e){e.preventDefault();
+ var r=cv.getBoundingClientRect();
+ tap((e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height)});
+document.getElementById('restart').onclick=function(){reset(1);requestAnimationFrame(tick)};
+reset(1);requestAnimationFrame(tick);
+</script></body></html>

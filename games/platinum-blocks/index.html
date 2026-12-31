@@ -1,0 +1,45 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Platinum Blocks — Kaviro Games</title><link rel="stylesheet" href="../style.css"><style>
+body{background:radial-gradient(900px 600px at 50% -10%,#2a3040,#0d1017);color:#eef2f8}
+.sub,.hud{color:#aeb9ca}.hud b{color:#fff}.back{color:#d7dee9}
+.card{background:linear-gradient(160deg,#1b2130,#10141f);border-color:#4b5872;box-shadow:0 30px 60px rgba(0,0,0,.55);text-align:center}
+canvas{max-width:320px;margin:0 auto;background:linear-gradient(180deg,#121826,#0a0e16);box-shadow:inset 0 0 40px rgba(0,0,0,.7)}
+button{background:linear-gradient(180deg,#e8edf4,#9aa7ba);color:#141a26;border-color:#5b6a82;margin:4px}
+.pad{display:flex;justify-content:center;flex-wrap:wrap}</style></head><body><main class="wrap">
+<a class="back" href="../">← All games</a><h1>Platinum Blocks</h1>
+<p class="sub">Stack the falling platinum pieces, clear full rows. Arrows / WASD, space to drop — or use the buttons.</p>
+<div class="card"><canvas id="cv" width="300" height="600"></canvas>
+<div class="hud" style="justify-content:center"><span>Score <b id="score">0</b></span><span>Lines <b id="lines">0</b></span><span>Best <b id="best">0</b></span><span id="msg"></span></div>
+<div class="pad"><button data-k="left">←</button><button data-k="rotate">⟳</button><button data-k="right">→</button><button data-k="down">↓</button><button data-k="drop">Drop</button><button id="restart">Restart</button></div>
+</div></main>
+<script src="logic.js"></script><script>
+const L=BlocksLogic,$=id=>document.getElementById(id),ctx=$('cv').getContext('2d');
+const COLORS={I:'#d7dee9',O:'#f2c94c',T:'#b388ff',S:'#69d2a0',Z:'#ff7a8a',J:'#6ab4ff',L:'#ffb35c'};
+let board,piece,score,lines,over,last,acc,best=+localStorage.getItem('blocks-best')||0;
+function spawn(){piece=L.spawn();if(L.collides(board,piece.matrix,piece.x,piece.y+1)){over=true;$('msg').textContent='Stacked out — restart?'}}
+function lock(){board=L.merge(board,piece.matrix,piece.x,piece.y,piece.key);
+ const r=L.clear(board);board=r.board;score+=r.score;lines+=r.lines;spawn()}
+function move(dx,dy){if(over)return false;
+ if(!L.collides(board,piece.matrix,piece.x+dx,piece.y+dy)){piece.x+=dx;piece.y+=dy;return true}
+ if(dy>0)lock();return false}
+function rotate(){if(over)return;const m=L.rotate(piece.matrix);
+ for(const dx of[0,-1,1,-2,2])if(!L.collides(board,m,piece.x+dx,piece.y)){piece.matrix=m;piece.x+=dx;break}}
+function drop(){if(over)return;while(move(0,1)){} }
+function cell(x,y,color){const g=ctx.createRadialGradient(x*30+10,y*30+8,2,x*30+15,y*30+15,22);
+ g.addColorStop(0,'#ffffff');g.addColorStop(.35,color);g.addColorStop(1,'#39445a');
+ ctx.fillStyle=g;ctx.beginPath();ctx.roundRect(x*30+1.5,y*30+1.5,27,27,6);ctx.fill()}
+function draw(){ctx.clearRect(0,0,300,600);
+ board.forEach((row,y)=>row.forEach((v,x)=>{if(v)cell(x,y,COLORS[v]||'#d7dee9')}));
+ if(piece)piece.matrix.forEach((row,r)=>row.forEach((v,c)=>{if(v&&piece.y+r>=0)cell(piece.x+c,piece.y+r,COLORS[piece.key])}));
+ $('score').textContent=score;$('lines').textContent=lines;
+ if(score>best){best=score;localStorage.setItem('blocks-best',best)}$('best').textContent=best}
+function loop(ts){const dt=Math.min(.05,(ts-last)/1000||0);last=ts;acc+=dt;
+ const speed=Math.max(.12,.65-lines*.02);
+ if(!over&&acc>speed){acc=0;move(0,1)}draw();requestAnimationFrame(loop)}
+function act(k){({left:()=>move(-1,0),right:()=>move(1,0),down:()=>move(0,1),rotate,drop}[k]||(()=>{}))();draw()}
+document.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>act(b.dataset.k));
+addEventListener('keydown',e=>{const k={ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right',ArrowDown:'down',s:'down',ArrowUp:'rotate',w:'rotate',' ':'drop'}[e.key];
+ if(k){e.preventDefault();act(k)}});
+function reset(){board=L.empty();score=0;lines=0;over=false;acc=0;last=performance.now();$('msg').textContent='';spawn();draw()}
+$('restart').onclick=reset;reset();requestAnimationFrame(loop);
+</script></body></html>

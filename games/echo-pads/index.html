@@ -1,0 +1,28 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Echo Pads — Kaviro Games</title><link rel="stylesheet" href="../style.css"><style>
+#pads{display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:420px}.pad{height:150px;border-radius:18px;border:none;opacity:.55;transition:.12s}
+.pad.lit{opacity:1;transform:scale(1.03)}</style></head><body><main class="wrap">
+<a class="back" href="../">← All games</a><h1>Echo Pads</h1>
+<p class="sub">Watch the pattern, then play it back. Each round adds one more step.</p>
+<div class="card"><div id="pads"></div>
+<div class="hud"><span>Round <b id="round">0</b></span><span id="msg">Press start</span></div>
+<button id="start">Start</button></div></main>
+<script src="logic.js"></script><script>
+const COLORS=['#b3543f','#7d9b76','#c9a227','#5b7a99'],FREQ=[330,392,494,587];
+let seq=[],input=[],accept=false,ac;
+const padsEl=document.getElementById('pads'),pads=COLORS.map((c,i)=>{const b=document.createElement('button');
+b.className='pad';b.style.background=c;b.onclick=()=>press(i);padsEl.appendChild(b);return b});
+function tone(i){ac=ac||new(window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();
+o.frequency.value=FREQ[i];o.connect(g);g.connect(ac.destination);g.gain.setValueAtTime(.15,ac.currentTime);
+g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.35);o.start();o.stop(ac.currentTime+.36)}
+function flash(i){pads[i].classList.add('lit');tone(i);setTimeout(()=>pads[i].classList.remove('lit'),320)}
+function play(){accept=false;input=[];document.getElementById('round').textContent=seq.length;
+document.getElementById('msg').textContent='Watch…';
+seq.forEach((s,i)=>setTimeout(()=>flash(s),500+i*550));
+setTimeout(()=>{accept=true;document.getElementById('msg').textContent='Your turn'},500+seq.length*550)}
+function press(i){if(!accept)return;flash(i);input.push(i);const r=EchoLogic.check(seq,input);
+if(r==='wrong'){accept=false;document.getElementById('msg').textContent='Wrong pad — you reached round '+seq.length+'. Press start to retry.'}
+else if(r==='complete'){accept=false;document.getElementById('msg').textContent='Nice! Next round…';
+setTimeout(()=>{seq=EchoLogic.nextSeq(seq);play()},800)}}
+document.getElementById('start').onclick=()=>{seq=EchoLogic.nextSeq([]);play()};
+</script></body></html>

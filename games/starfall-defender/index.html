@@ -1,0 +1,54 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Starfall Defender — Kaviro Games</title><link rel="stylesheet" href="../style.css"><style>
+body{background:radial-gradient(900px 600px at 50% -10%,#1a2340,#080c1c);color:#dde6ff}
+.sub,.hud{color:#a9b8e0}.hud b{color:#ffffff}.back{color:#9fc0ff}
+.card{background:linear-gradient(160deg,#141c36,#0b1124);border-color:#33477e;box-shadow:0 30px 60px rgba(0,0,0,.55)}
+canvas{background:radial-gradient(700px 420px at 50% 0%,#1d2a52,#070b1a)}
+button{background:linear-gradient(180deg,#33509e,#1d3268);color:#eaf0ff;border-color:#12224a}</style></head><body><main class="wrap">
+<a class="back" href="../">← All games</a><h1>Starfall Defender</h1>
+<p class="sub">Blast the falling rocks, don't let them through. ← → or mouse/touch to steer, Space or hold to fire.</p>
+<div class="card"><canvas id="cv" width="640" height="440"></canvas>
+<div class="hud"><span>Score <b id="score">0</b></span><span>Lives <b id="lives">3</b></span>
+<span>Best <b id="best">0</b></span><span id="msg"></span></div>
+<button id="restart">Launch again</button></div></main>
+<script src="logic.js"></script><script>
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+const stars=Array.from({length:90},()=>({x:Math.random()*640,y:Math.random()*440,r:Math.random()*1.6+.4}));
+let s,keys={},pointerX=null,firing=false,last=performance.now(),done=false;
+let best=+localStorage.getItem('star-best')||0;
+addEventListener('keydown',e=>{keys[e.key]=true;if(e.key===' ')e.preventDefault()});
+addEventListener('keyup',e=>keys[e.key]=false);
+function pos(e){const r=cv.getBoundingClientRect();const t=e.touches?e.touches[0]:e;
+ pointerX=(t.clientX-r.left)*640/r.width}
+cv.addEventListener('mousemove',pos);
+cv.addEventListener('mousedown',e=>{pos(e);firing=true});
+addEventListener('mouseup',()=>firing=false);
+cv.addEventListener('touchmove',e=>{pos(e);firing=true;e.preventDefault()},{passive:false});
+cv.addEventListener('touchend',()=>firing=false);
+function draw(){ctx.clearRect(0,0,640,440);ctx.fillStyle='#cfe0ff';
+ stars.forEach(st=>{ctx.globalAlpha=.4+st.r*.3;ctx.beginPath();
+  ctx.arc(st.x,(st.y+s.time*22)%440,st.r,0,7);ctx.fill()});ctx.globalAlpha=1;
+ s.rocks.forEach(r=>{const g=ctx.createRadialGradient(r.x-r.r*.35,r.y-r.r*.35,3,r.x,r.y,r.r);
+  g.addColorStop(0,'#d8c9a8');g.addColorStop(.55,'#8a7a5c');g.addColorStop(1,'#4a4030');
+  ctx.fillStyle=g;ctx.beginPath();ctx.arc(r.x,r.y,r.r,0,7);ctx.fill()});
+ ctx.fillStyle='#ffe9a8';s.bullets.forEach(b=>ctx.fillRect(b.x-2,b.y-9,4,12));
+ const x=s.ship.x,y=s.ship.y;
+ const g=ctx.createLinearGradient(x,y-26,x,y+20);
+ g.addColorStop(0,'#ffffff');g.addColorStop(.5,'#b9c9ee');g.addColorStop(1,'#5a74b8');
+ ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(x,y-28);ctx.lineTo(x+22,y+18);
+ ctx.lineTo(x,y+8);ctx.lineTo(x-22,y+18);ctx.closePath();ctx.fill();
+ ctx.fillStyle='#f2c94c';ctx.beginPath();ctx.arc(x,y-4,6,0,7);ctx.fill();
+ document.getElementById('score').textContent=s.score;
+ document.getElementById('lives').textContent=Math.max(0,s.lives);
+ document.getElementById('best').textContent=best}
+function frame(now){const dt=Math.min(.033,(now-last)/1000);last=now;
+ if(!done){StarLogic.step(s,dt,{left:keys.ArrowLeft,right:keys.ArrowRight,
+   pointerX:pointerX,fire:firing||keys[' ']});
+  if(StarLogic.over(s)){done=true;
+   document.getElementById('msg').textContent='The stars fall silent — '+s.score+' points';
+   if(s.score>best){best=s.score;localStorage.setItem('star-best',best)}}}
+ draw();requestAnimationFrame(frame)}
+function reset(){s=StarLogic.make();done=false;pointerX=null;
+ document.getElementById('msg').textContent=''}
+document.getElementById('restart').onclick=reset;reset();requestAnimationFrame(frame);
+</script></body></html>

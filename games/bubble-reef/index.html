@@ -1,0 +1,89 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bubble Reef — Kaviro Games</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:linear-gradient(180deg,#062a3a,#0a4d5e);color:#eafcff;text-align:center}
+main{max-width:480px;margin:0 auto;padding:16px}h1{margin:4px 0;font-size:30px;letter-spacing:.5px}
+.sub{opacity:.85;margin:0 0 10px}.bar{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px 0}
+.pill{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:6px 14px;font-weight:600}
+button{background:#ffcf4d;border:0;border-radius:999px;padding:9px 20px;font-weight:700;cursor:pointer;font-size:15px}
+canvas{background:linear-gradient(180deg,#0b5f74,#07303f);border-radius:18px;box-shadow:0 14px 40px rgba(0,0,0,.45);max-width:100%;touch-action:none}
+a{color:#9be7ff}.hint{opacity:.8;font-size:14px}
+</style></head><body><main>
+<div>🫧 KAVIRO STUDIO</div><h1>Bubble Reef</h1>
+<p class="sub">Aim the pearl cannon. Match 3+ bubbles to pop them — don't let the reef reach the cannon!</p>
+<div class="bar"><span class="pill">Score <span id="score">0</span></span>
+<span class="pill">Best <span id="best">0</span></span><span class="pill" id="msg">Aim &amp; release</span>
+<button id="restart">↻ New reef</button></div>
+<canvas id="cv" width="420" height="560"></canvas>
+<p class="hint">Move mouse / finger to aim, click or release to shoot. Click the cannon bubble to swap with next.</p>
+<p><a href="../">← All Kaviro games</a></p></main>
+<script src="logic.js"></script><script>
+'use strict';var L=window.BubbleReef,cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+var SIZE=19,W=cv.width,H=cv.height,CANNON={x:W/2,y:H-42};
+var COLORS=['#ff5d73','#ffb84d','#4dd2ff','#7dff8a','#c792ff'];
+var grid,score,shots,cur,next,shot=null,angle=-Math.PI/2,over=false;
+var best=+localStorage.getItem('bubble-reef-best')||0;
+document.getElementById('best').textContent=best;
+function pick(){var p=L.presentColors(grid);return p.length?p[Math.floor(Math.random()*p.length)]:0}
+function reset(){grid=L.makeGrid(Math.random,6);score=0;shots=0;over=false;shot=null;
+ cur=pick();next=pick();draw();hud('Aim & release')}
+function hud(m){document.getElementById('score').textContent=score;
+ if(m)document.getElementById('msg').textContent=m}
+function bubble(x,y,col,r){var g=ctx.createRadialGradient(x-r*.35,y-r*.4,r*.15,x,y,r);
+ g.addColorStop(0,'#ffffff');g.addColorStop(.35,COLORS[col]);g.addColorStop(1,COLORS[col]);
+ ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r-1.5,0,7);ctx.fill();
+ ctx.fillStyle='rgba(255,255,255,.75)';ctx.beginPath();
+ ctx.arc(x-r*.35,y-r*.4,r*.22,0,7);ctx.fill()}
+function draw(){ctx.clearRect(0,0,W,H);
+ ctx.strokeStyle='rgba(255,255,255,.14)';ctx.setLineDash([4,7]);ctx.beginPath();
+ ctx.moveTo(CANNON.x,CANNON.y);ctx.lineTo(CANNON.x+Math.cos(angle)*130,CANNON.y+Math.sin(angle)*130);ctx.stroke();ctx.setLineDash([]);
+ for(var r=0;r<L.ROWS;r++)for(var c=0;c<L.COLS;c++)if(grid[r][c]>=0){
+  var m=L.cellCenter(r,c,SIZE);bubble(m.x+10,m.y+6,grid[r][c],SIZE)}
+ if(shot)bubble(shot.x,shot.y,shot.col,SIZE);
+ ctx.fillStyle='#123c4a';ctx.beginPath();ctx.arc(CANNON.x,CANNON.y,30,0,7);ctx.fill();
+ bubble(CANNON.x,CANNON.y,cur,SIZE+3);bubble(CANNON.x+52,CANNON.y+10,next,13);
+ ctx.fillStyle='#cfeffb';ctx.font='12px system-ui';ctx.textAlign='center';
+ ctx.fillText('next',CANNON.x+52,CANNON.y+38);
+ if(over){ctx.fillStyle='rgba(3,20,28,.72)';ctx.fillRect(0,0,W,H);
+  ctx.fillStyle='#fff';ctx.font='bold 34px system-ui';
+  ctx.fillText(score>0&&!L.presentColors(grid).length?'Reef cleared! 🎉':'Reef overrun!',W/2,H/2);
+  ctx.font='18px system-ui';ctx.fillText('Score '+score+' — press New reef',W/2,H/2+36)}}
+function aim(e){var b=cv.getBoundingClientRect();
+ var x=(e.clientX-b.left)*W/b.width,y=(e.clientY-b.top)*H/b.height;
+ angle=Math.atan2(y-CANNON.y,x-CANNON.x);
+ angle=Math.max(-Math.PI+0.25,Math.min(-0.25,angle));draw();return{x:x,y:y}}
+function fire(){if(shot||over)return;
+ shot={x:CANNON.x,y:CANNON.y,col:cur,vx:Math.cos(angle)*640,vy:Math.sin(angle)*640};
+ cur=next;next=pick();shots++;requestAnimationFrame(tick)}
+function land(){var cell=L.snap(grid,shot.x-10,shot.y-6,SIZE);var col=shot.col;shot=null;
+ if(!cell){over=true;draw();return}
+ grid[cell[0]][cell[1]]=col;
+ var cl=L.cluster(grid,cell[0],cell[1]);
+ if(cl.length>=3){cl.forEach(function(p){grid[p[0]][p[1]]=-1});score+=cl.length*10;
+  var fl=L.floating(grid);fl.forEach(function(p){grid[p[0]][p[1]]=-1});
+  score+=fl.length*15;hud('Pop! +'+(cl.length*10+fl.length*15))}
+ else hud('Aim & release');
+ if(shots%6===0&&!over){grid.pop();grid.unshift(Array.from({length:L.COLS},
+  function(){return Math.floor(Math.random()*L.COLORS)}));hud('The reef grows…')}
+ if(!L.presentColors(grid).length)over=true;
+ for(var c=0;c<L.COLS;c++)if(grid[L.ROWS-2][c]>=0)over=true;
+ if(score>best){best=score;localStorage.setItem('bubble-reef-best',best);
+  document.getElementById('best').textContent=best}
+ draw();hud()}
+var last=0;
+function tick(ts){if(!shot)return;var dt=Math.min(.033,(ts-last)/1000||.016);last=ts;
+ shot.x+=shot.vx*dt;shot.y+=shot.vy*dt;
+ if(shot.x<SIZE+10||shot.x>W-SIZE-10)shot.vx*=-1;
+ shot.x=Math.max(SIZE+10,Math.min(W-SIZE-10,shot.x));
+ var hit=shot.y<=SIZE+6;
+ if(!hit)for(var r=0;r<L.ROWS&&!hit;r++)for(var c=0;c<L.COLS;c++)if(grid[r][c]>=0){
+  var m=L.cellCenter(r,c,SIZE),dx=m.x+10-shot.x,dy=m.y+6-shot.y;
+  if(dx*dx+dy*dy<(SIZE*1.8)*(SIZE*1.8)){hit=true;break}}
+ draw();if(hit)land();else requestAnimationFrame(tick)}
+cv.addEventListener('pointermove',aim);
+cv.addEventListener('pointerdown',function(e){var p=aim(e);
+ if(Math.hypot(p.x-CANNON.x,p.y-CANNON.y)<36){var t=cur;cur=next;next=t;draw()}});
+cv.addEventListener('pointerup',function(e){aim(e);fire()});
+document.getElementById('restart').onclick=reset;reset();
+</script></body></html>

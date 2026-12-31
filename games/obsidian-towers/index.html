@@ -1,0 +1,49 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Obsidian Towers — Kaviro Games</title><link rel="stylesheet" href="../style.css"><style>
+body{background:radial-gradient(900px 600px at 50% -10%,#2b2b3a,#07070d);color:#f2f0ff}
+.sub,.hud{color:#b9b6d8}.hud b{color:#fff}.back{color:#d8c98a}
+.card{background:linear-gradient(180deg,#171724,#0a0a12);border-color:#3a3a55;box-shadow:0 30px 60px rgba(0,0,0,.65)}
+#pegs{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;max-width:620px;margin:10px auto}
+.peg{height:230px;border-radius:16px;position:relative;cursor:pointer;border:1px solid #3a3a55;
+ background:linear-gradient(180deg,#1d1d2e,#10101a);display:flex;flex-direction:column-reverse;align-items:center;padding-bottom:16px}
+.peg::before{content:'';position:absolute;left:50%;top:18px;bottom:16px;width:8px;transform:translateX(-50%);
+ border-radius:4px;background:linear-gradient(90deg,#8a6d2b,#f0d48a,#8a6d2b)}
+.peg::after{content:'';position:absolute;left:8%;right:8%;bottom:8px;height:8px;border-radius:4px;
+ background:linear-gradient(180deg,#f0d48a,#8a6d2b)}
+.peg.sel{outline:3px solid #f0d48a;outline-offset:2px}
+.disk{height:34px;border-radius:17px;position:relative;z-index:1;margin-top:4px;
+ display:flex;align-items:center;justify-content:center;font-weight:800;color:#f0d48a;
+ background:linear-gradient(180deg,#4a4a63,#15151f 55%,#000);
+ box-shadow:0 6px 12px rgba(0,0,0,.6),inset 0 2px 0 rgba(255,255,255,.35),inset 0 -3px 0 rgba(240,212,138,.5)}
+.label{text-align:center;color:#b9b6d8;font-size:13px;letter-spacing:.12em;text-transform:uppercase;margin-top:6px}
+button.main{background:linear-gradient(180deg,#f0d48a,#b8860b);color:#241a02;border-color:#8a6d2b;font-weight:700}
+</style></head><body><main class="wrap">
+<a class="back" href="../">← All games</a><h1>Obsidian Towers</h1>
+<p class="sub">The Tower of Hanoi in black obsidian and gold. Move the whole stack to the right peg, one disk at a time — a bigger disk may never rest on a smaller one. Four disks, fifteen moves is perfection.</p>
+<div class="card"><div id="pegs"></div>
+<div class="hud"><span>Moves <b id="moves">0</b></span><span>Minimum <b>15</b></span>
+<span id="msg">Tap a peg to lift its top disk, then tap where it lands.</span></div>
+<button id="restart" class="main">Restack</button></div></main>
+<script src="logic.js"></script><script>
+const L=HanoiLogic,$=id=>document.getElementById(id);
+let s=L.make(4),sel=null;
+const names=['Start','Middle','Goal'];
+function render(){
+ $('pegs').innerHTML=s.pegs.map((peg,p)=>
+  '<div><div class="peg'+(sel===p?' sel':'')+'" data-p="'+p+'">'+
+  peg.map(d=>'<div class="disk" style="width:'+(34+d*15)+'%">'+d+'</div>').join('')+
+  '</div><div class="label">'+names[p]+'</div></div>').join('');
+ document.querySelectorAll('.peg').forEach(el=>el.onclick=()=>tap(+el.dataset.p));
+ $('moves').textContent=s.moves;
+ if(L.won(s))$('msg').textContent=L.rating(s)}
+function tap(p){
+ if(L.won(s))return;
+ if(sel===null){if(s.pegs[p].length){sel=p;$('msg').textContent='Disk '+L.top(s,p)+' lifted — tap a peg.'}}
+ else if(sel===p){sel=null;$('msg').textContent=''}
+ else if(L.move(s,sel,p)){sel=null;$('msg').textContent=''}
+ else{$('msg').textContent='A bigger disk cannot rest on a smaller one.';sel=null}
+ render()}
+$('restart').onclick=()=>{s=L.make(4);sel=null;
+ $('msg').textContent='Tap a peg to lift its top disk, then tap where it lands.';render()};
+render();
+</script></body></html>

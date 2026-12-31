@@ -1,0 +1,46 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gem Rows — Kaviro Games</title><link rel="stylesheet" href="../style.css"><style>
+#grid{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;max-width:520px;margin:0 auto}
+.gem{aspect-ratio:1;border-radius:12px;border:1px solid rgba(32,36,43,.12);font-size:clamp(18px,5vw,30px);
+display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;color:#fff}
+.gem.sel{outline:3px solid #20242b;outline-offset:1px;transform:scale(1.06)}
+.c0{background:#b3543f}.c1{background:#315c7a}.c2{background:#5d7d4f}.c3{background:#c29a3b}.c4{background:#7a5c8f}
+</style></head><body><main class="wrap">
+<a class="back" href="../">← All games</a><h1>Gem Rows</h1>
+<p class="sub">Swap neighbouring gems to line up three or more. Cascades multiply the score. Reach 1,500 in 20 moves.</p>
+<div class="card"><div id="grid"></div>
+<div class="hud"><span>Score <b id="score">0</b></span><span>Moves left <b id="moves">20</b></span>
+<span>Best <b id="best">0</b></span><span id="msg">Pick a gem, then a neighbour</span></div>
+<button id="restart">New board</button></div></main>
+<script src="logic.js"></script><script>
+const SHAPES=['●','◆','▲','■','✦'];
+let board,score,moves,sel,over,best=+localStorage.getItem('gem-rows-best')||0;
+document.getElementById('best').textContent=best;
+function render(){const g=document.getElementById('grid');g.innerHTML='';
+board.forEach((row,r)=>row.forEach((v,c)=>{const b=document.createElement('button');
+b.className='gem c'+v+(sel&&sel.r===r&&sel.c===c?' sel':'');
+b.textContent=SHAPES[v];b.setAttribute('aria-label','gem row '+(r+1)+' column '+(c+1));
+b.onclick=()=>pick(r,c);g.appendChild(b)}));
+document.getElementById('score').textContent=score;
+document.getElementById('moves').textContent=moves}
+function reset(){do{board=GemLogic.make(8)}while(!GemLogic.hasMove(board));
+score=0;moves=20;sel=null;over=false;
+document.getElementById('msg').textContent='Pick a gem, then a neighbour';render()}
+function pick(r,c){if(over)return;
+if(!sel){sel={r:r,c:c};render();return}
+if(sel.r===r&&sel.c===c){sel=null;render();return}
+if(!GemLogic.adjacent(sel,{r:r,c:c})){sel={r:r,c:c};render();return}
+const res=GemLogic.trySwap(board,sel,{r:r,c:c});sel=null;
+if(!res.valid){document.getElementById('msg').textContent='No line there — try another swap';render();return}
+board=res.board;score+=res.score;moves--;
+document.getElementById('msg').textContent='+'+res.score+(res.chains>1?' — cascade ×'+res.chains+'!':'');
+if(!GemLogic.hasMove(board)&&moves>0){board=GemLogic.make(8);
+document.getElementById('msg').textContent+=' Board shuffled (no moves left).'}
+if(moves<=0){over=true;
+document.getElementById('msg').textContent=score>=1500?
+'Target reached — '+score+'!':'Out of moves at '+score+' of 1,500. New board?';
+if(score>best){best=score;localStorage.setItem('gem-rows-best',best);
+document.getElementById('best').textContent=best}}
+render()}
+document.getElementById('restart').onclick=reset;reset();
+</script></body></html>

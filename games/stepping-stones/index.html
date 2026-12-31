@@ -1,0 +1,63 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stepping Stones — Kaviro Games</title><link rel="stylesheet" href="../style.css"><style>
+.pad{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}.pad button{flex:1;padding:13px}
+</style></head><body><main class="wrap">
+<a class="back" href="../">← All games</a><h1>Stepping Stones</h1>
+<p class="sub">Run and jump across the stones, gather the stars, reach the flag. Arrow keys / WASD, or the buttons on a phone.</p>
+<div class="card"><canvas id="cv" width="640" height="440"></canvas>
+<div class="hud"><span>Level <b id="level">1</b></span><span>Stars <b id="stars">0</b></span>
+<span>Time <b id="time">0.0</b>s</span><span id="msg"></span></div>
+<div class="pad"><button id="left">←</button><button id="jump">Jump</button><button id="right">→</button></div>
+</div></main>
+<script src="logic.js"></script><script>
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+const input={left:false,right:false,jump:false};
+let level=1,data,player,stars,startedAt,elapsed=0,done=false;
+function reset(lv){level=lv;data=StonesLogic.makeLevel(lv);
+player={x:30,y:350,w:26,h:34,vx:0,vy:0,grounded:false};
+stars=0;elapsed=0;startedAt=performance.now();done=false;
+document.getElementById('level').textContent=lv;
+document.getElementById('msg').textContent=''}
+function draw(){ctx.fillStyle='#eef0ea';ctx.fillRect(0,0,640,440);
+const cam=Math.max(0,Math.min(player.x-180,data.width-640));
+ctx.fillStyle='#dfe7dc';ctx.fillRect(0,416,640,24);
+for(const p of data.platforms){ctx.fillStyle='#a8b89a';
+ctx.beginPath();ctx.roundRect(p.x-cam,p.y,p.w,p.h,7);ctx.fill()}
+for(const s of data.stars){if(s.taken)continue;ctx.fillStyle='#c8a86a';
+ctx.font='20px system-ui';ctx.textAlign='center';
+ctx.fillText('★',s.x-cam+9,s.y+16)}
+ctx.fillStyle='#8a6d3b';ctx.fillRect(data.goal.x-cam,data.goal.y,4,data.goal.h);
+ctx.fillStyle='#b3543f';ctx.beginPath();
+ctx.moveTo(data.goal.x-cam+4,data.goal.y);
+ctx.lineTo(data.goal.x-cam+30,data.goal.y+11);
+ctx.lineTo(data.goal.x-cam+4,data.goal.y+22);ctx.fill();
+ctx.fillStyle='#315c7a';ctx.beginPath();
+ctx.roundRect(player.x-cam,player.y,player.w,player.h,8);ctx.fill();
+ctx.fillStyle='#fff';ctx.beginPath();
+ctx.arc(player.x-cam+17,player.y+12,3.4,0,7);ctx.fill();
+document.getElementById('stars').textContent=stars+'/'+data.stars.length;
+document.getElementById('time').textContent=elapsed.toFixed(1)}
+let last=performance.now();
+function tick(now){const dt=Math.min(0.033,(now-last)/1000);last=now;
+if(!done){elapsed=(now-startedAt)/1000;
+StonesLogic.step(player,input,dt,data.platforms);
+stars+=StonesLogic.collect(player,data.stars);
+if(player.y>470){player.x=30;player.y=350;player.vy=0;
+document.getElementById('msg').textContent='Splash — back to the start'}
+if(StonesLogic.overlaps(player,data.goal)){done=true;
+document.getElementById('msg').textContent=
+'Level '+level+' clear in '+elapsed.toFixed(1)+'s with '+stars+' stars!';
+setTimeout(()=>reset(level%3+1),1600)}}
+draw();requestAnimationFrame(tick)}
+const keymap={ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right',
+ArrowUp:'jump',w:'jump',' ':'jump'};
+addEventListener('keydown',e=>{const k=keymap[e.key]||keymap[e.key.toLowerCase()];
+if(k){input[k]=true;e.preventDefault()}});
+addEventListener('keyup',e=>{const k=keymap[e.key]||keymap[e.key.toLowerCase()];
+if(k)input[k]=false});
+for(const id of['left','right','jump']){const b=document.getElementById(id);
+b.addEventListener('pointerdown',e=>{e.preventDefault();input[id]=true});
+['pointerup','pointerleave','pointercancel'].forEach(ev=>
+b.addEventListener(ev,()=>input[id]=false))}
+reset(1);requestAnimationFrame(tick);
+</script></body></html>

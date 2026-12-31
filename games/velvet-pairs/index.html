@@ -1,0 +1,43 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Velvet Pairs — Kaviro Games</title><link rel="stylesheet" href="../style.css"><style>
+body{background:radial-gradient(900px 600px at 50% -10%,#4a2438,#1c1016);color:#f7eaf0}
+.sub,.hud{color:#c4a3b4}.hud b{color:#f0c4d8}.card{background:linear-gradient(160deg,#331b28,#20121a);border-color:#5c3448;box-shadow:0 30px 60px rgba(0,0,0,.55)}
+a{color:#f0c4d8}.board{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;max-width:480px;margin:0 auto}
+.tile{aspect-ratio:3/4;border-radius:14px;display:flex;align-items:center;justify-content:center;
+font-size:40px;cursor:pointer;transition:transform .25s;
+background:linear-gradient(150deg,#7a3a58,#472035);border:1px solid #9a5a78;color:#f7dbe8;
+box-shadow:inset 0 1px 0 rgba(255,255,255,.3),inset 0 -12px 20px rgba(0,0,0,.35),0 12px 22px rgba(0,0,0,.4)}
+.tile.open{background:linear-gradient(150deg,#fff6f0,#e8d5c8);color:#7a2a4a;transform:rotateY(180deg)}
+.tile.done{opacity:.45;cursor:default}
+button{background:linear-gradient(180deg,#f0c4d8,#cf8fab);color:#38101f;border-color:#9a5a78}</style></head><body><main class="wrap">
+<a class="back" href="../">← All games</a><h1>Velvet Pairs</h1>
+<p class="sub">Flip two tiles, find the eight pairs. Fewer moves and less time — more points.</p>
+<div class="card"><div class="board" id="board"></div>
+<div class="hud"><span>Moves <b id="moves">0</b></span><span>Time <b id="time">0</b>s</span>
+<span>Best <b id="best">0</b></span><span id="msg"></span></div>
+<button id="restart">Shuffle again</button></div></main>
+<script src="logic.js"></script><script>
+let deck,first,moves,lock,start,timer;
+let best=+localStorage.getItem('velvet-best')||0;
+const $=id=>document.getElementById(id);
+function render(){const b=$('board');b.innerHTML='';
+ deck.forEach((c,i)=>{const d=document.createElement('div');
+  d.className='tile'+((c.open||c.done)?' open':'')+(c.done?' done':'');
+  d.textContent=(c.open||c.done)?c.face:'✧';d.onclick=()=>flip(i);b.appendChild(d)});
+ $('moves').textContent=moves;$('best').textContent=best}
+function flip(i){const c=deck[i];if(lock||c.open||c.done)return;c.open=true;
+ if(first===null){first=i;render();return}
+ moves++;const a=deck[first];
+ if(PairsLogic.isPair(a,c)){a.done=c.done=true;first=null;
+  if(PairsLogic.won(deck)){clearInterval(timer);
+   const secs=Math.round((Date.now()-start)/1000),s=PairsLogic.score(moves,secs);
+   $('msg').textContent='All pairs — '+s+' points';
+   if(s>best){best=s;localStorage.setItem('velvet-best',best)}}
+  render()}
+ else{lock=true;render();setTimeout(()=>{a.open=c.open=false;first=null;lock=false;render()},750)}}
+function reset(){deck=PairsLogic.makeDeck();first=null;moves=0;lock=false;start=Date.now();
+ $('msg').textContent='';clearInterval(timer);
+ timer=setInterval(()=>$('time').textContent=Math.round((Date.now()-start)/1000),500);
+ $('time').textContent=0;render()}
+$('restart').onclick=reset;reset();
+</script></body></html>

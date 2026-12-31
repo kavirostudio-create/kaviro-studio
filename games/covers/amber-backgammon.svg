@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" viewBox="0 0 640 400" role="img" aria-label="Amber Backgammon cover artwork">
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0d2b1d"/><stop offset="1" stop-color="#15917b"/></linearGradient>
+<radialGradient id="glow" cx=".78" cy=".18" r=".75"><stop offset="0" stop-color="#e9c46a" stop-opacity=".38"/><stop offset="1" stop-color="#e9c46a" stop-opacity="0"/></radialGradient></defs>
+<rect width="640" height="400" fill="url(#g)"/><rect width="640" height="400" fill="url(#glow)"/>
+<g transform=""><circle cx="531" cy="35" r="15" fill="none" stroke="#e9c46a" stroke-opacity=".28" stroke-width="3"/><circle cx="470" cy="83" r="19" fill="none" stroke="#e9c46a" stroke-opacity=".28" stroke-width="3"/><circle cx="586" cy="131" r="43" fill="none" stroke="#e9c46a" stroke-opacity=".28" stroke-width="3"/><circle cx="521" cy="179" r="40" fill="none" stroke="#e9c46a" stroke-opacity=".28" stroke-width="3"/><circle cx="552" cy="227" r="30" fill="none" stroke="#e9c46a" stroke-opacity=".28" stroke-width="3"/><circle cx="504" cy="275" r="38" fill="none" stroke="#e9c46a" stroke-opacity=".28" stroke-width="3"/><circle cx="532" cy="323" r="33" fill="none" stroke="#e9c46a" stroke-opacity=".28" stroke-width="3"/></g>
+<circle cx="548" cy="82" r="52" fill="rgba(255,255,255,.12)" stroke="#e9c46a" stroke-width="3"/>
+<text x="548" y="98" text-anchor="middle" font-family="Georgia,serif" font-size="42" font-weight="700" fill="#fff">♞</text>
+<text x="42" y="58" font-family="Arial,sans-serif" font-size="17" font-weight="700" letter-spacing="3" fill="#e9c46a">BACKGAMMON</text>
+<text x="42" y="282" font-family="Georgia,serif" font-size="42" font-weight="700" fill="#ffffff"><tspan x="42" dy="0">Amber Backgammon</tspan></text>
+<text x="42" y="366" font-family="Arial,sans-serif" font-size="15" letter-spacing="2" fill="rgba(255,255,255,.78)">KAVIRO STUDIO</text>
+</svg>

@@ -1,0 +1,33 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Harbor Dodge — Kaviro Games</title><link rel="stylesheet" href="../style.css"></head><body><main class="wrap">
+<a class="back" href="../">← All games</a><h1>Harbor Dodge</h1>
+<p class="sub">Move with mouse, touch or arrow keys. Dodge red buoys, collect gold coins.</p>
+<div class="card"><canvas id="c" width="800" height="450"></canvas>
+<div class="hud"><span>Score <b id="score">0</b></span><span>Coins <b id="coins">0</b></span><span>Best <b id="best">0</b></span></div>
+<button id="start">Start</button></div></main>
+<script src="logic.js"></script><script>
+const cv=document.getElementById('c'),x=cv.getContext('2d');let boat,obs,coins,t,run,last,keys={};
+function reset(){boat={x:120,y:225,r:16};obs=[];coins=[];t=0}
+function spawn(){if(Math.random()<.035)obs.push({x:820,y:30+Math.random()*390,r:15,v:190+Math.random()*140+t*4});
+if(Math.random()<.012)coins.push({x:820,y:30+Math.random()*390,r:10,v:170})}
+function draw(){x.fillStyle='#e7ede8';x.fillRect(0,0,800,450);x.strokeStyle='#c9d4cc';
+for(let i=0;i<8;i++){x.beginPath();x.moveTo(0,i*64+((t*40)%64));x.lineTo(800,i*64+((t*40)%64));x.stroke()}
+x.fillStyle='#b3543f';obs.forEach(o=>{x.beginPath();x.arc(o.x,o.y,o.r,0,7);x.fill()});
+x.fillStyle='#c9a227';coins.forEach(o=>{x.beginPath();x.arc(o.x,o.y,o.r,0,7);x.fill()});
+x.fillStyle='#315c7a';x.beginPath();x.moveTo(boat.x+24,boat.y);x.lineTo(boat.x-18,boat.y-14);x.lineTo(boat.x-10,boat.y);x.lineTo(boat.x-18,boat.y+14);x.closePath();x.fill();
+x.fillStyle='#fffdf8';x.beginPath();x.moveTo(boat.x+2,boat.y-22);x.lineTo(boat.x+2,boat.y);x.lineTo(boat.x+16,boat.y);x.closePath();x.fill()}
+function loop(ts){if(!run)return;const dt=Math.min(.033,(ts-last)/1000||0);last=ts;t+=dt;spawn();
+if(keys.ArrowUp)boat.y-=300*dt;if(keys.ArrowDown)boat.y+=300*dt;if(keys.ArrowLeft)boat.x-=300*dt;if(keys.ArrowRight)boat.x+=300*dt;
+boat.x=Math.max(24,Math.min(776,boat.x));boat.y=Math.max(24,Math.min(426,boat.y));
+obs.forEach(o=>o.x-=o.v*dt);coins.forEach(o=>o.x-=o.v*dt);obs=obs.filter(o=>o.x>-30);coins=coins.filter(o=>o.x>-30);
+let got=0;coins=coins.filter(o=>{if(HarborLogic.collide(boat,o)){got++;return false}return true});
+window._c=(window._c||0)+got;const s=HarborLogic.scoreFor(t*10,window._c);
+document.getElementById('score').textContent=s;document.getElementById('coins').textContent=window._c;draw();
+if(obs.some(o=>HarborLogic.collide(boat,o))){run=false;const b=Math.max(s,+localStorage.harborBest||0);localStorage.harborBest=b;
+document.getElementById('best').textContent=b;document.getElementById('start').textContent='Play again — score '+s;return}
+requestAnimationFrame(loop)}
+document.getElementById('best').textContent=localStorage.harborBest||0;reset();draw();
+document.getElementById('start').onclick=()=>{reset();window._c=0;run=true;last=performance.now();requestAnimationFrame(loop)};
+addEventListener('keydown',e=>keys[e.key]=true);addEventListener('keyup',e=>keys[e.key]=false);
+cv.addEventListener('pointermove',e=>{const r=cv.getBoundingClientRect();boat.x=(e.clientX-r.left)*800/r.width;boat.y=(e.clientY-r.top)*450/r.height});
+</script></body></html>

@@ -1,0 +1,42 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ruby Bingo — Kaviro Games</title><link rel="stylesheet" href="../style.css"><style>
+body{background:radial-gradient(900px 600px at 50% -10%,#5c0e1e,#170208);color:#ffeef2}
+.sub,.hud{color:#e8a9ba}.hud b{color:#fff}.back{color:#ff8fab}
+.card{background:linear-gradient(180deg,#33081a,#1a030c);border-color:#7a1e3a;box-shadow:0 30px 60px rgba(0,0,0,.6)}
+#heads,#board{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;max-width:460px;margin:8px auto}
+#heads div{text-align:center;font-size:26px;font-weight:800;letter-spacing:.1em;
+ background:linear-gradient(180deg,#ffe3ec,#ff8fab);-webkit-background-clip:text;background-clip:text;color:transparent}
+.cell{aspect-ratio:1;border-radius:50%;display:flex;align-items:center;justify-content:center;
+ font-size:clamp(16px,5vw,24px);font-weight:700;color:#5c0e1e;
+ background:radial-gradient(circle at 35% 28%,#fff,#f6d8e0 55%,#d9a7b8);
+ box-shadow:0 6px 12px rgba(0,0,0,.45),inset 0 -5px 9px rgba(92,14,30,.25)}
+.cell.free{background:radial-gradient(circle at 35% 28%,#fff7d6,#f0d48a 55%,#b8860b);color:#3a2a05;font-size:13px}
+.cell.marked{background:radial-gradient(circle at 35% 28%,#ffb3c6,#d90429 58%,#6a040f);color:#fff;
+ box-shadow:0 6px 14px rgba(0,0,0,.5),0 0 16px rgba(217,4,41,.55),inset 0 -6px 10px rgba(0,0,0,.4)}
+#ball{font-size:30px;font-weight:800;color:#f0d48a}
+button.main{background:linear-gradient(180deg,#ff8fab,#d90429);color:#fff;border-color:#6a040f;font-weight:700}
+</style></head><body><main class="wrap">
+<a class="back" href="../">← All games</a><h1>Ruby Bingo</h1>
+<p class="sub">A ruby-and-pearl bingo card. Draw balls one by one — your numbers light up on their own. Complete any row, column or diagonal to shout bingo. Fewer balls is luckier.</p>
+<div class="card"><div id="heads"><div>B</div><div>I</div><div>N</div><div>G</div><div>O</div></div>
+<div id="board"></div>
+<div class="hud"><span>Ball <span id="ball">—</span></span><span>Drawn <b id="drawn">0</b></span>
+<span>Best <b id="best">—</b></span><span id="msg">Draw your first ball.</span></div>
+<button id="draw" class="main">Draw ball</button> <button id="restart" class="ghost" style="color:#e8a9ba;border-color:#7a1e3a">New card</button></div></main>
+<script src="logic.js"></script><script>
+const L=BingoLogic,$=id=>document.getElementById(id);
+let s=L.make(),best=+localStorage.getItem('bingo-best')||0;
+function render(ball){
+ $('board').innerHTML=s.card.map((row,r)=>row.map((v,c)=>{
+  const cls='cell'+(v===0?' free':L.isMarked(s,r,c)?' marked':'');
+  return '<div class="'+cls+'">'+(v===0?'FREE':v)+'</div>'}).join('')).join('');
+ $('ball').textContent=ball?L.letter(ball)+' '+ball:'—';
+ $('drawn').textContent=s.drawn.length;$('best').textContent=best?best+' balls':'—';
+ $('draw').disabled=s.won;
+ if(s.won){$('msg').textContent='BINGO in '+s.drawn.length+' balls!';
+  if(!best||s.drawn.length<best){best=s.drawn.length;
+   localStorage.setItem('bingo-best',best);$('best').textContent=best+' balls'}}}
+$('draw').onclick=()=>{const b=L.draw(s);if(b)render(b)};
+$('restart').onclick=()=>{s=L.make();$('msg').textContent='Draw your first ball.';render(null)};
+render(null);
+</script></body></html>

@@ -1,0 +1,54 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Platinum Air Hockey — Kaviro Games</title><link rel="stylesheet" href="../style.css"><style>
+body{background:radial-gradient(900px 700px at 50% -10%,#3d4a63,#0d1220);color:#eef3ff}
+.sub,.hud{color:#b9c6e2}.hud b{color:#fff}.back{color:#9fd8ff}
+.card{background:linear-gradient(180deg,#1b2438,#101828);border-color:#5a6c8f;box-shadow:0 30px 60px rgba(0,0,0,.6)}
+canvas{background:linear-gradient(180deg,#dfe9f5,#c9d9ec);max-width:440px;margin:0 auto;cursor:none}
+button.main{background:linear-gradient(180deg,#f2f5fa,#aebdd2);color:#16213a;border-color:#8fa2c0;font-weight:800}
+</style></head><body><main class="wrap">
+<a class="back" href="../">← All games</a><h1>Platinum Air Hockey</h1>
+<p class="sub">First to 7 on the platinum rink. Your mallet follows your finger or mouse — defend the bottom goal, smash the puck past the house at the top. Hard hits make the puck faster.</p>
+<div class="card"><canvas id="game" width="420" height="640"></canvas>
+<div class="hud"><span>You <b id="you">0</b></span><span>House <b id="house">0</b></span>
+<span id="msg">Press Start — first to 7.</span></div>
+<button id="start" class="main">Start</button></div></main>
+<script src="logic.js"></script><script>
+const L=AirHockeyLogic,$=id=>document.getElementById(id);
+const cv=$('game'),ctx=cv.getContext('2d');
+let s=L.make(),running=false,last=null;
+function draw(){
+  ctx.clearRect(0,0,L.W,L.H);
+  ctx.strokeStyle='rgba(70,100,150,.5)';ctx.lineWidth=3;
+  ctx.beginPath();ctx.moveTo(0,L.H/2);ctx.lineTo(L.W,L.H/2);ctx.stroke();
+  ctx.beginPath();ctx.arc(L.W/2,L.H/2,64,0,7);ctx.stroke();
+  ctx.fillStyle='#22314f';
+  ctx.fillRect(L.W/2-L.GOAL_W/2,0,L.GOAL_W,10);
+  ctx.fillRect(L.W/2-L.GOAL_W/2,L.H-10,L.GOAL_W,10);
+  if(s.goalFlash>0){ctx.fillStyle='rgba(255,209,102,'+(s.goalFlash)+')';ctx.fillRect(0,0,L.W,L.H);}
+  const mallet=(p,fill,ring)=>{ctx.beginPath();ctx.arc(p.x,p.y,L.PAD_R,0,7);
+    ctx.fillStyle=fill;ctx.fill();ctx.lineWidth=5;ctx.strokeStyle=ring;ctx.stroke();
+    ctx.beginPath();ctx.arc(p.x,p.y,12,0,7);ctx.fillStyle=ring;ctx.fill();};
+  mallet(s.house,'#8e2434','#ffd9de');
+  mallet(s.player,'#1450a0','#cfe6ff');
+  const g=ctx.createRadialGradient(s.puck.x-4,s.puck.y-4,2,s.puck.x,s.puck.y,L.PUCK_R);
+  g.addColorStop(0,'#ffffff');g.addColorStop(1,'#93a7c4');
+  ctx.beginPath();ctx.arc(s.puck.x,s.puck.y,L.PUCK_R,0,7);ctx.fillStyle=g;ctx.fill();
+  ctx.lineWidth=2;ctx.strokeStyle='#5a6c8f';ctx.stroke();
+  $('you').textContent=s.score[0];$('house').textContent=s.score[1];
+}
+function frame(now){if(!running)return;
+  const dt=Math.min(0.033,(now-last)/1000);last=now;
+  const r=L.step(s,dt);draw();
+  if(r.goal!==null&&!s.over)$('msg').textContent=r.goal===0?'Goal! You score.':'House scores.';
+  if(s.over){running=false;$('msg').textContent=L.rating(s)+' Final '+s.score[0]+'–'+s.score[1]+'.';
+    $('start').textContent='Play again';return;}
+  requestAnimationFrame(frame);}
+function pointer(e){const r=cv.getBoundingClientRect();
+  L.movePlayer(s,(e.clientX-r.left)/r.width*L.W,(e.clientY-r.top)/r.height*L.H);
+  if(!running)draw();}
+cv.addEventListener('pointermove',pointer);
+cv.addEventListener('pointerdown',pointer);
+$('start').onclick=()=>{s=L.make();running=true;last=performance.now();
+  $('msg').textContent='Defend the bottom goal!';draw();requestAnimationFrame(frame);};
+draw();
+</script></body></html>

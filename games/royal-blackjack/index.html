@@ -1,0 +1,41 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Royal Blackjack — Kaviro Games</title><link rel="stylesheet" href="../style.css"><style>
+body{background:radial-gradient(900px 600px at 50% -10%,#3d1020,#17060d);color:#fff0f3}
+.sub,.hud{color:#e5b7c2}.hud b{color:#fff}.back{color:#f2c94c}
+.card{background:radial-gradient(circle at 50% 0,#14532d,#082b18 70%);border-color:#c99a2e;box-shadow:0 30px 60px rgba(0,0,0,.6)}
+.hand{display:flex;gap:10px;min-height:104px;flex-wrap:wrap;margin:8px 0 16px}
+.playing{width:72px;height:100px;border-radius:10px;background:linear-gradient(150deg,#fff,#e9e2d2);color:#20242b;
+display:grid;place-items:center;font-size:26px;font-weight:800;box-shadow:0 10px 18px rgba(0,0,0,.45),inset 0 0 0 2px #c99a2e}
+.playing.red{color:#b91c3a}.playing.back-card{background:repeating-linear-gradient(45deg,#7f1d2d 0 8px,#5f1220 8px 16px);color:#f2c94c}
+label{color:#f2c94c}h2{color:#fff3d6;margin:10px 0 2px}
+button{background:linear-gradient(180deg,#c99a2e,#8a6414);color:#fff8dc;border-color:#5f470f;margin-right:8px}
+button:disabled{opacity:.45}</style></head><body><main class="wrap">
+<a class="back" href="../">← All games</a><h1>Royal Blackjack</h1>
+<p class="sub">Free chips, no real money. Beat the dealer to 21 — blackjack pays 3:2.</p>
+<div class="card"><h2>Dealer <span id="dval"></span></h2><div class="hand" id="dealer"></div>
+<h2>You <span id="pval"></span></h2><div class="hand" id="player"></div>
+<div class="hud"><span>Chips <b id="chips">1000</b></span><span>Bet <b id="bet">50</b></span><span id="msg"></span></div>
+<button id="deal">Deal 50</button><button id="hit" disabled>Hit</button><button id="stand" disabled>Stand</button></div></main>
+<script src="logic.js"></script><script>
+const L=BlackjackLogic,$=id=>document.getElementById(id);
+let deck=[],player=[],dealer=[],chips=1000,bet=50,playing=false,reveal=false;
+function cardEl(c,hidden){const d=document.createElement('div');
+ d.className='playing'+(hidden?' back-card':(c.suit==='♥'||c.suit==='♦'?' red':''));
+ d.textContent=hidden?'KS':L.label(c);return d}
+function render(){$('dealer').innerHTML='';dealer.forEach((c,i)=>$('dealer').appendChild(cardEl(c,!reveal&&i===1)));
+ $('player').innerHTML='';player.forEach(c=>$('player').appendChild(cardEl(c,false)));
+ $('dval').textContent=dealer.length?(reveal?'· '+L.value(dealer):'· ?'):'';
+ $('pval').textContent=player.length?'· '+L.value(player):'';
+ $('chips').textContent=chips;$('bet').textContent=bet;
+ $('hit').disabled=$('stand').disabled=!playing;$('deal').disabled=playing}
+function finish(){reveal=true;playing=false;const r=L.outcome(player,dealer);const pay=L.payout(r,bet);chips+=pay;
+ $('msg').textContent={blackjack:'Blackjack! +'+pay,win:'You win +'+pay,push:'Push — bet returned',lose:'Dealer takes it'}[r];
+ if(chips<bet){chips=1000;$('msg').textContent+=' · Fresh 1,000 chips'}render()}
+function deal(){if(chips<bet)chips=1000;chips-=bet;deck=L.shuffle(L.makeDeck());
+ player=[deck.pop(),deck.pop()];dealer=[deck.pop(),deck.pop()];playing=true;reveal=false;$('msg').textContent='';
+ if(L.isBlackjack(player)||L.isBlackjack(dealer))finish();else render()}
+$('deal').onclick=deal;
+$('hit').onclick=()=>{player.push(deck.pop());if(L.value(player)>=21){if(L.value(player)>21)finish();else stand()}else render()};
+function stand(){const r=L.dealerPlay(dealer,deck);dealer=r.hand;deck=r.deck;finish()}
+$('stand').onclick=stand;render();
+</script></body></html>

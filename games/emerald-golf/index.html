@@ -1,0 +1,62 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Emerald Golf — Kaviro Games</title><link rel="stylesheet" href="../style.css"><style>
+body{background:radial-gradient(900px 600px at 50% -10%,#14532d,#04150b);color:#eaffef}
+.sub,.hud{color:#a7dcb5}.hud b{color:#fff}.back{color:#6fdc8c}
+.card{background:linear-gradient(180deg,#0d3d21,#072716);border-color:#227a44;box-shadow:0 30px 60px rgba(0,0,0,.6)}
+canvas{background:repeating-linear-gradient(0deg,#1d7a44 0 40px,#196b3b 40px 80px);max-width:420px;margin:0 auto}
+button.main{background:linear-gradient(180deg,#ffe9a8,#c9972e);color:#2c1e04;border-color:#8a6414;font-weight:700}
+</style></head><body><main class="wrap">
+<a class="back" href="../">← All games</a><h1>Emerald Golf</h1>
+<p class="sub">Drag back from the ball and release to putt. Three emerald holes, marble walls, golden flag. Mind the pace — too hot and it lips out.</p>
+<div class="card"><canvas id="cv" width="360" height="480"></canvas>
+<div class="hud"><span>Hole <b id="hole">1</b>/3</span><span>Par <b id="par">2</b></span>
+<span>Strokes <b id="strokes">0</b></span><span id="msg">Drag to aim.</span></div>
+<button id="next" class="main" style="display:none">Next hole</button></div></main>
+<script src="logic.js"></script><script>
+const L=GolfLogic,$=id=>document.getElementById(id),cv=$('cv'),ctx=cv.getContext('2d');
+let s=L.make(0),drag=null,last=null,total=0,totalPar=0;
+function draw(){
+ ctx.clearRect(0,0,360,480);
+ for(const w of s.walls){const g=ctx.createLinearGradient(w[0],w[1],w[0],w[1]+w[3]);
+  g.addColorStop(0,'#f2ead8');g.addColorStop(1,'#b8ab8c');
+  ctx.fillStyle=g;ctx.shadowColor='rgba(0,0,0,.45)';ctx.shadowBlur=8;ctx.shadowOffsetY=4;
+  ctx.fillRect(w[0],w[1],w[2],w[3]);ctx.shadowBlur=0;ctx.shadowOffsetY=0;}
+ // hole + flag
+ ctx.fillStyle='#06240f';ctx.beginPath();ctx.arc(s.hx,s.hy,L.HOLE_R,0,7);ctx.fill();
+ ctx.strokeStyle='#ffd166';ctx.lineWidth=3;ctx.beginPath();ctx.arc(s.hx,s.hy,L.HOLE_R+2,0,7);ctx.stroke();
+ ctx.strokeStyle='#f5f5f5';ctx.lineWidth=3;ctx.beginPath();
+ ctx.moveTo(s.hx,s.hy);ctx.lineTo(s.hx,s.hy-52);ctx.stroke();
+ ctx.fillStyle='#e4572e';ctx.beginPath();ctx.moveTo(s.hx,s.hy-52);
+ ctx.lineTo(s.hx+30,s.hy-42);ctx.lineTo(s.hx,s.hy-32);ctx.fill();
+ if(drag&&!s.moving&&!s.sunk){ctx.strokeStyle='rgba(255,255,255,.85)';
+  ctx.setLineDash([6,6]);ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(s.x,s.y);
+  ctx.lineTo(s.x+(s.x-drag.x)*1.6,s.y+(s.y-drag.y)*1.6);ctx.stroke();ctx.setLineDash([]);}
+ const g=ctx.createRadialGradient(s.x-3,s.y-3,1,s.x,s.y,L.R+2);
+ g.addColorStop(0,'#ffffff');g.addColorStop(1,'#c9ccd4');
+ ctx.fillStyle=g;ctx.shadowColor='rgba(0,0,0,.5)';ctx.shadowBlur=6;ctx.shadowOffsetY=3;
+ ctx.beginPath();ctx.arc(s.x,s.y,L.R,0,7);ctx.fill();ctx.shadowBlur=0;ctx.shadowOffsetY=0;
+ $('hole').textContent=s.hole+1;$('par').textContent=s.par;$('strokes').textContent=s.strokes;}
+function pos(e){const r=cv.getBoundingClientRect();
+ const t=e.touches?e.touches[0]:e;
+ return{x:(t.clientX-r.left)*360/r.width,y:(t.clientY-r.top)*480/r.height};}
+cv.addEventListener('pointerdown',e=>{if(!s.moving&&!s.sunk)drag=pos(e);});
+cv.addEventListener('pointermove',e=>{if(drag){drag=pos(e);draw();}});
+cv.addEventListener('pointerup',e=>{if(!drag)return;
+ const dx=s.x-drag.x,dy=s.y-drag.y;drag=null;
+ const dist=Math.hypot(dx,dy);
+ if(dist>12){L.shoot(s,Math.atan2(dy,dx),dist*3.4);
+  $('msg').textContent='Rolling…';last=performance.now();requestAnimationFrame(frame);}
+ draw();});
+function frame(now){const dt=Math.min(0.04,(now-last)/1000);last=now;
+ L.step(s,dt);draw();
+ if(s.sunk){total+=s.strokes;totalPar+=s.par;
+  $('msg').textContent='⛳ '+L.verdict(s.strokes,s.par)+' ('+s.strokes+' strokes)';
+  $('next').style.display='';$('next').textContent=s.hole<2?'Next hole':'Play again';return;}
+ if(s.moving)requestAnimationFrame(frame);
+ else $('msg').textContent='Drag to aim.';}
+$('next').onclick=()=>{const n=s.hole<2?s.hole+1:0;
+ if(n===0){$('msg').textContent='Round: '+total+' strokes, par '+totalPar+'. Drag to aim.';
+  total=0;totalPar=0;}else $('msg').textContent='Drag to aim.';
+ s=L.make(n);$('next').style.display='none';draw();};
+draw();
+</script></body></html>

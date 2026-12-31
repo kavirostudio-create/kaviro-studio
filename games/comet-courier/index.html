@@ -1,0 +1,53 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Comet Courier — Kaviro Games</title><style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#0b1026;color:#eef2ff;text-align:center}
+main{max-width:760px;margin:0 auto;padding:16px}h1{margin:4px 0;font-size:32px}.sub{opacity:.88;margin:0 0 10px;line-height:1.45}
+.bar{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px 0}
+.pill{background:rgba(127,127,127,.16);border:1px solid rgba(127,127,127,.4);border-radius:999px;padding:6px 14px;font-weight:700}
+button{background:#f97316;color:#fff;border:0;border-radius:999px;padding:9px 18px;font-weight:800;cursor:pointer;font:inherit}
+button.ghost{background:transparent;color:#eef2ff;border:1px solid #eef2ff}button:active{transform:translateY(1px)}
+canvas{border-radius:18px;box-shadow:0 14px 44px rgba(0,0,0,.35);max-width:100%;touch-action:none}
+a{color:#f97316}.hint{opacity:.85;font-size:14px;line-height:1.5}#msg{font-weight:800;min-height:24px}
+</style></head><body><main><div>◆ KAVIRO STUDIO</div><h1>Comet Courier</h1><p class="sub">Deliver the parcel-pod to the glowing pad. Feather the thrusters — arrive slow, or arrive in pieces.</p>
+<div class="bar"><span class="pill">Fuel <span id="fuel">100</span></span><span class="pill">Speed <span id="speed">0</span></span>
+<span class="pill">Best <span id="best">0</span></span><button id="restart">↻ New delivery</button></div>
+<canvas id="cv" width="680" height="440"></canvas>
+<div class="bar"><button class="ghost" id="bl">◀</button><button id="bu">▲ Thrust</button><button class="ghost" id="br">▶</button></div><div id="msg"></div><p class="hint" id="hint"></p><p><a href="../">← All Kaviro games</a></p></main>
+<script src="logic.js"></script><script>'use strict';var L=window.CometCourier,cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+var s,keys,playing,start,padX;var best=+localStorage.getItem('comet-courier-best')||0;
+document.getElementById('best').textContent=best;
+document.getElementById('hint').textContent='Arrow keys / WASD or hold the buttons. Land on the pad under speed 34 for a clean delivery.';
+function reset(){padX=110+Math.random()*460;s={x:80+Math.random()*520,y:50,vx:25-Math.random()*50,vy:0,fuel:100};
+ keys={};playing=true;start=Date.now();document.getElementById('msg').textContent='';requestAnimationFrame(frame)}
+function groundY(x){return 392-Math.round(26*Math.sin(x/95))-Math.round(12*Math.cos(x/47))}
+function draw(){ctx.fillStyle='#0b1026';ctx.fillRect(0,0,680,440);
+ for(var i=0;i<90;i++){ctx.fillStyle='rgba(255,255,255,'+(.25+((i*37)%60)/100)+')';ctx.fillRect((i*173)%680,(i*97)%300,2,2)}
+ ctx.fillStyle='#334155';ctx.beginPath();ctx.moveTo(0,440);
+ for(var x=0;x<=680;x+=10)ctx.lineTo(x,groundY(x));ctx.lineTo(680,440);ctx.fill();
+ var py=groundY(padX);ctx.fillStyle='#22c55e';ctx.fillRect(padX-42,py-6,84,7);
+ ctx.fillStyle='#bbf7d0';ctx.font='bold 12px system-ui';ctx.textAlign='center';ctx.fillText('PAD',padX,py+18);
+ if(keys.up&&s.fuel>0&&playing){ctx.fillStyle='#fb923c';ctx.beginPath();
+  ctx.moveTo(s.x-8,s.y+16);ctx.lineTo(s.x,s.y+38+Math.random()*14);ctx.lineTo(s.x+8,s.y+16);ctx.fill()}
+ ctx.fillStyle='#f8fafc';ctx.beginPath();ctx.roundRect(s.x-15,s.y-16,30,32,9);ctx.fill();
+ ctx.fillStyle='#f97316';ctx.beginPath();ctx.arc(s.x,s.y-4,8,0,7);ctx.fill();
+ ctx.strokeStyle='#cbd5e1';ctx.lineWidth=3;ctx.beginPath();
+ ctx.moveTo(s.x-12,s.y+14);ctx.lineTo(s.x-19,s.y+23);ctx.moveTo(s.x+12,s.y+14);ctx.lineTo(s.x+19,s.y+23);ctx.stroke();
+ document.getElementById('fuel').textContent=Math.round(s.fuel);
+ document.getElementById('speed').textContent=Math.round(Math.hypot(s.vx,s.vy))}
+var last=0;function frame(ts){if(!playing)return;var dt=last?Math.min(.033,(ts-last)/1000):.016;last=ts;
+ s=L.step(s,keys,dt);s.x=Math.max(20,Math.min(660,s.x));
+ var gy=groundY(s.x);
+ if(s.y+23>=gy){playing=false;var onPad=Math.abs(s.x-padX)<42;
+  var v=L.judgeLanding(s.vx,s.vy,onPad);
+  var sc=L.scoreFor(v,s.fuel,Math.round((Date.now()-start)/1000));
+  if(sc>best){best=sc;localStorage.setItem('comet-courier-best',best);document.getElementById('best').textContent=best}
+  document.getElementById('msg').textContent={safe:'✦ Clean delivery! Score '+sc,hard:'Hard landing — parcel dented. Score '+sc,rough:'Off-pad, but intact. Score '+sc,crash:'💥 The parcel is now confetti. Score 0'}[v]}
+ draw();if(playing)requestAnimationFrame(frame)}
+function bind(id,k){var e=document.getElementById(id);
+ e.addEventListener('pointerdown',function(ev){ev.preventDefault();keys[k]=true});
+ ['pointerup','pointerleave','pointercancel'].forEach(function(t){e.addEventListener(t,function(){keys[k]=false})})}
+bind('bl','left');bind('bu','up');bind('br','right');
+document.addEventListener('keydown',function(e){var m={ArrowUp:'up',KeyW:'up',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right'}[e.code];
+ if(m){keys[m]=true;e.preventDefault()}});
+document.addEventListener('keyup',function(e){var m={ArrowUp:'up',KeyW:'up',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right'}[e.code];if(m)keys[m]=false});
+document.getElementById('restart').onclick=function(){last=0;reset()};reset();</script></body></html>

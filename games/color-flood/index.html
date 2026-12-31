@@ -1,0 +1,22 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Color Flood — Kaviro Games</title><link rel="stylesheet" href="../style.css"><style>
+#board{display:grid;grid-template-columns:repeat(12,1fr);gap:3px;max-width:480px}.cell{aspect-ratio:1;border-radius:4px}
+.sw{width:44px;height:44px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #ccc;padding:0;margin-right:8px}</style></head><body><main class="wrap">
+<a class="back" href="../">← All games</a><h1>Color Flood</h1>
+<p class="sub">Pick a color to flood from the top-left corner. Fill the whole board in 22 moves or fewer.</p>
+<div class="card"><div id="board"></div>
+<div class="hud"><span>Moves <b id="moves">0</b> / 22</span><span id="msg"></span></div>
+<div id="swatches"></div><p><button class="ghost" id="new">New board</button></p></div></main>
+<script src="logic.js"></script><script>
+const COLORS=['#b3543f','#7d9b76','#c9a227','#5b7a99','#8a6d9b','#d9d2c2'];let grid,moves;
+function render(){const b=document.getElementById('board');b.innerHTML='';
+grid.flat().forEach(c=>{const d=document.createElement('div');d.className='cell';d.style.background=COLORS[c];b.appendChild(d)});
+document.getElementById('moves').textContent=moves}
+function start(){grid=FloodLogic.make(12,6);moves=0;document.getElementById('msg').textContent='';render()}
+const sw=document.getElementById('swatches');
+COLORS.forEach((c,i)=>{const b=document.createElement('button');b.className='sw';b.style.background=c;b.title='Color '+(i+1);
+b.onclick=()=>{if(FloodLogic.won(grid)||moves>=22)return;grid=FloodLogic.flood(grid,i);moves++;render();
+if(FloodLogic.won(grid))document.getElementById('msg').textContent='Solved in '+moves+' moves 🎉';
+else if(moves>=22)document.getElementById('msg').textContent='Out of moves — try a new board.'};sw.appendChild(b)});
+document.getElementById('new').onclick=start;start();
+</script></body></html>

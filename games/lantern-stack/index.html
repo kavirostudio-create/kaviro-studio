@@ -1,0 +1,30 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lantern Stack — Kaviro Games</title><link rel="stylesheet" href="../style.css"></head><body><main class="wrap">
+<a class="back" href="../">← All games</a><h1>Lantern Stack</h1>
+<p class="sub">Click or tap to drop the sliding lantern. Overhang is trimmed away — stack as high as you can.</p>
+<div class="card"><canvas id="cv" width="640" height="440"></canvas>
+<div class="hud"><span>Height <b id="h">0</b></span><span>Score <b id="s">0</b></span><span>Best <b id="best">0</b></span></div>
+<button id="restart">Restart</button></div></main>
+<script src="logic.js"></script><script>
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+const colors=['#c8a86a','#a8b89a','#b98a6a','#93a7b8','#c4b299','#a393b8'];
+let stack,cur,dir,speed,perfects,over,best=+localStorage.getItem('stack-best')||0;
+function reset(){stack=[{x:220,w:200}];perfects=0;over=false;speed=2.2;spawn();draw()}
+function spawn(){const top=stack[stack.length-1];cur={x:0,w:top.w};dir=1}
+function draw(){ctx.fillStyle='#eef0ea';ctx.fillRect(0,0,640,440);
+const bh=26,base=420,view=Math.max(0,stack.length-13);
+stack.forEach((b,i)=>{if(i<view)return;ctx.fillStyle=colors[i%colors.length];
+ctx.fillRect(b.x,base-(i-view+1)*bh,b.w,bh-3)});
+if(!over){ctx.fillStyle='#8a6d3b';ctx.fillRect(cur.x,base-(stack.length-view+1)*bh,cur.w,bh-3)}
+if(over){ctx.fillStyle='#20242b';ctx.font='28px system-ui';ctx.textAlign='center';
+ctx.fillText('Tower complete — '+stack.length+' high',320,200)}
+document.getElementById('h').textContent=stack.length-1;
+const sc=StackLogic.scoreFor(stack.length-1,perfects);
+document.getElementById('s').textContent=sc;document.getElementById('best').textContent=best}
+function tick(){if(!over){cur.x+=dir*speed;if(cur.x<0||cur.x+cur.w>640)dir*=-1;draw()}requestAnimationFrame(tick)}
+cv.onclick=()=>{if(over)return;const r=StackLogic.place(stack[stack.length-1],cur);
+if(!r.ok){over=true;const sc=StackLogic.scoreFor(stack.length-1,perfects);
+if(sc>best){best=sc;localStorage.setItem('stack-best',best)}draw();return}
+if(r.perfect)perfects++;stack.push(r.block);speed=Math.min(7,speed+0.18);spawn();draw()};
+document.getElementById('restart').onclick=reset;reset();tick();
+</script></body></html>

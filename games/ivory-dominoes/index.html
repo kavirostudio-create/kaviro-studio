@@ -1,0 +1,59 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ivory Dominoes — Kaviro Games</title><link rel="stylesheet" href="../style.css"><style>
+body{background:radial-gradient(900px 600px at 50% -10%,#274435,#0a1710);color:#f3ecd9}
+.sub,.hud{color:#b9c9b4}.hud b{color:#fff}.back{color:#d8b25c}
+.card{background:linear-gradient(180deg,#173527,#0d2117);border-color:#2e5a42;box-shadow:0 30px 60px rgba(0,0,0,.55)}
+#chain{display:flex;gap:6px;overflow-x:auto;padding:18px 6px;min-height:76px;align-items:center;
+ background:radial-gradient(ellipse at 50% 40%,#1e4a34,#123324);border-radius:14px;box-shadow:inset 0 0 50px rgba(0,0,0,.55)}
+.dom{flex:0 0 auto;width:64px;height:38px;border-radius:8px;display:flex;align-items:center;justify-content:space-around;
+ background:linear-gradient(145deg,#fffdf2,#e9dfc6 55%,#cbbd97);color:#2a2113;font-size:24px;font-weight:700;
+ box-shadow:0 5px 10px rgba(0,0,0,.45),inset 0 1px 0 #fff,inset 0 -3px 6px rgba(120,95,40,.35)}
+.dom i{width:2px;height:26px;background:linear-gradient(#b49b5e,#7d6535)}
+#hand{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+#hand button{padding:0;background:none;border:none}
+#hand .dom{width:58px;height:88px;flex-direction:column;font-size:28px}
+#hand .dom i{width:34px;height:2px}
+#hand button.sel .dom{outline:3px solid #e8c468;transform:translateY(-6px)}
+#hand button:disabled{opacity:.45}
+button{background:linear-gradient(180deg,#e8c468,#a97f2c);color:#241a05;border-color:#6e5316;font-weight:700}
+button.ghost{background:transparent;color:#e8c468;border-color:#a97f2c}
+.row{display:flex;gap:10px;flex-wrap:wrap}</style></head><body><main class="wrap">
+<a class="back" href="../">← All games</a><h1>Ivory Dominoes</h1>
+<p class="sub">Double-six dominoes against the house. Match either end of the chain, shed your heavy tiles, and empty your hand first. Blocked game? Fewest pips wins.</p>
+<div class="card"><div id="chain"></div>
+<div class="hud"><span>Your tiles <b id="mine">7</b></span><span>House tiles <b id="theirs">7</b></span>
+<span>Boneyard <b id="bone">14</b></span><span id="msg">Pick a tile to open.</span></div>
+<div id="hand"></div>
+<div class="row"><button id="left">◀ Place left</button><button id="right">Place right ▶</button>
+<button id="draw" class="ghost">Draw / pass</button><button id="restart" class="ghost">New game</button></div>
+</div></main>
+<script src="logic.js"></script><script>
+const L=DominoLogic,$=id=>document.getElementById(id);
+const FACE=['○','⚀','⚁','⚂','⚃','⚄','⚅'];
+let s,sel=null;
+const dom=t=>'<span class="dom"><span>'+FACE[t[0]]+'</span><i></i><span>'+FACE[t[1]]+'</span></span>';
+function render(){
+ $('chain').innerHTML=s.chain.length?s.chain.map(dom).join(''):
+  '<span style="margin:auto;color:#9db8a4">The table is empty — open with any tile.</span>';
+ $('mine').textContent=s.hand.length;$('theirs').textContent=s.ai.length;
+ $('bone').textContent=s.boneyard.length;
+ const ok=L.playable(s.hand,s);
+ $('hand').innerHTML=s.hand.map((t,i)=>
+  '<button data-i="'+i+'" class="'+(sel===i?'sel':'')+'" '+(ok.includes(i)&&!s.over?'':'disabled')+'>'+dom(t)+'</button>').join('');
+ document.querySelectorAll('#hand button').forEach(b=>b.onclick=()=>{sel=+b.dataset.i;render()});
+ const e=L.ends(s),t=sel!=null?s.hand[sel]:null;
+ $('left').disabled=s.over||!t||(e&&!t.includes(e[0]));
+ $('right').disabled=s.over||!t||(e&&!t.includes(e[1]));
+ $('draw').disabled=s.over||ok.length>0;
+ if(s.over)$('msg').textContent=s.winner==='you'?'You win the table!':
+  s.winner==='ai'?'The house takes it.':'Blocked — a draw on pips.'}
+function afterMine(){sel=null;render();
+ if(!s.over)setTimeout(()=>{L.aiTurn(s);if(!s.over)$('msg').textContent=s.msg;render()},450)}
+$('left').onclick=()=>{if(L.place(s,'you',sel,'left'))afterMine()};
+$('right').onclick=()=>{if(L.place(s,'you',sel,'right'))afterMine()};
+$('draw').onclick=()=>{if(s.boneyard.length){L.draw(s,'you');
+  $('msg').textContent='Drew a tile.';sel=null;render()}
+ else{s.passes++;L.finish(s);$('msg').textContent='You pass.';afterMine()}};
+function reset(){s=L.make();sel=null;$('msg').textContent='Pick a tile to open.';render()}
+$('restart').onclick=reset;reset();
+</script></body></html>

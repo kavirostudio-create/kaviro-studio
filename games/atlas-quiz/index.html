@@ -1,0 +1,53 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Atlas Quiz — Kaviro Games</title><link rel="stylesheet" href="../style.css"><style>
+#opts{display:grid;gap:10px;margin-top:16px}
+#opts button{background:transparent;color:#20242b;border-color:#d8d0bf;border-radius:12px;
+padding:14px;text-align:left}
+#opts button.right{background:#5d7d4f;border-color:#5d7d4f;color:#fff}
+#opts button.wrong{background:#b3543f;border-color:#b3543f;color:#fff}
+#q{font-size:24px;line-height:1.35;margin:6px 0 0}
+#bar{height:8px;background:#e3ddd0;border-radius:99px;overflow:hidden;margin-top:14px}
+#fill{height:100%;background:#c29a3b;width:100%;transition:width .2s linear}
+</style></head><body><main class="wrap">
+<a class="back" href="../">← All games</a><h1>Atlas Quiz</h1>
+<p class="sub">Ten geography questions, fifteen seconds each. Faster answers score more.</p>
+<div class="card"><div class="hud"><span>Question <b id="num">1</b>/10</span>
+<span>Score <b id="score">0</b></span><span>Best <b id="best">0</b></span>
+<span id="msg"></span></div>
+<p id="q"></p><div id="bar"><div id="fill"></div></div><div id="opts"></div>
+<div style="margin-top:16px"><button id="restart" class="ghost">New quiz</button></div>
+</div></main>
+<script src="logic.js"></script><script>
+let quiz,i,score,timer,left,locked,best=+localStorage.getItem('atlas-quiz-best')||0;
+document.getElementById('best').textContent=best;
+function show(){locked=false;left=15;
+document.getElementById('num').textContent=i+1;
+document.getElementById('score').textContent=score;
+document.getElementById('msg').textContent='';
+document.getElementById('q').textContent=quiz[i].q;
+const box=document.getElementById('opts');box.innerHTML='';
+quiz[i].options.forEach((text,k)=>{const b=document.createElement('button');
+b.textContent=text;b.onclick=()=>answer(k,b);box.appendChild(b)});
+clearInterval(timer);tickBar();
+timer=setInterval(()=>{left-=0.1;tickBar();
+if(left<=0){clearInterval(timer);answer(-1,null)}},100)}
+function tickBar(){document.getElementById('fill').style.width=
+Math.max(0,left/15*100)+'%'}
+function answer(k,btn){if(locked)return;locked=true;clearInterval(timer);
+const buttons=document.querySelectorAll('#opts button');
+buttons[quiz[i].correct].classList.add('right');
+if(k===quiz[i].correct){const p=QuizLogic.points(left);score+=p;
+document.getElementById('msg').textContent='Right, +'+p}
+else{if(btn)btn.classList.add('wrong');
+document.getElementById('msg').textContent=k<0?'Time up':'Not quite'}
+document.getElementById('score').textContent=score;
+setTimeout(()=>{i++;if(i<quiz.length)show();else finish()},1300)}
+function finish(){document.getElementById('q').textContent=
+QuizLogic.grade(score,quiz.length)+' — '+score+' points.';
+document.getElementById('opts').innerHTML='';
+document.getElementById('msg').textContent='New quiz?';
+if(score>best){best=score;localStorage.setItem('atlas-quiz-best',best);
+document.getElementById('best').textContent=best}}
+function reset(){quiz=QuizLogic.makeQuiz(Math.random,10);i=0;score=0;show()}
+document.getElementById('restart').onclick=reset;reset();
+</script></body></html>

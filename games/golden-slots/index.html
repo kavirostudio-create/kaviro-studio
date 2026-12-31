@@ -1,0 +1,53 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Golden Slots — Kaviro Games</title><link rel="stylesheet" href="../style.css"><style>
+body{background:radial-gradient(900px 600px at 50% -10%,#6b1030,#1c0410);color:#fff2f6}
+.sub,.hud{color:#f0b8cc}.hud b{color:#fff}.back{color:#ff8fb3}
+.card{background:linear-gradient(180deg,#4a0c24,#2c0616);border-color:#a12a52;box-shadow:0 30px 60px rgba(0,0,0,.65);text-align:center}
+#reels{display:flex;gap:14px;justify-content:center;margin:16px auto}
+.reel{width:96px;height:116px;border-radius:18px;display:flex;align-items:center;justify-content:center;
+ font-size:58px;background:linear-gradient(180deg,#fff8e6,#e8d9b0 55%,#c9b078);
+ border:3px solid #c9972e;box-shadow:inset 0 10px 18px rgba(0,0,0,.28),0 10px 20px rgba(0,0,0,.5)}
+.reel.spin{animation:blur .09s infinite alternate}
+@keyframes blur{from{transform:translateY(-3px);filter:blur(1px)}to{transform:translateY(3px);filter:blur(2px)}}
+button.main{background:linear-gradient(180deg,#ffe9a8,#c9972e);color:#2c1e04;border-color:#8a6414;
+ font-weight:800;font-size:20px;padding:14px 42px}
+table{margin:14px auto;border-collapse:collapse;color:#f0d9a8;font-size:14px}
+td{padding:2px 12px;text-align:left}
+</style></head><body><main class="wrap">
+<a class="back" href="../">← All games</a><h1>Golden Slots</h1>
+<p class="sub">A crimson-and-gold one-armed bandit. 500 free chips, 10 a spin — free chips only, never real money. Three sevens pay 3,000.</p>
+<div class="card">
+<div id="reels"><div class="reel">👑</div><div class="reel">💎</div><div class="reel">7️⃣</div></div>
+<div class="hud" style="justify-content:center"><span>Chips <b id="bal">500</b></span>
+<span>Spins <b id="spins">0</b></span><span>Biggest win <b id="big">0</b></span>
+<span id="msg">Pull the lever!</span></div>
+<button id="spin" class="main">SPIN · 10</button>
+<table>
+<tr><td>7️⃣ 7️⃣ 7️⃣</td><td>3,000</td><td>👑 👑 👑</td><td>1,200</td></tr>
+<tr><td>💎 💎 💎</td><td>600</td><td>⭐ ⭐ ⭐</td><td>250</td></tr>
+<tr><td>🔔 🔔 🔔</td><td>160</td><td>🍋 🍋 🍋</td><td>100</td></tr>
+<tr><td>🍒 🍒 🍒</td><td>80</td><td>🍒 🍒 ·</td><td>30</td></tr>
+<tr><td>🍒 · ·</td><td>10</td><td>pair (first two)</td><td>10</td></tr>
+</table></div></main>
+<script src="logic.js"></script><script>
+const L=SlotsLogic,$=id=>document.getElementById(id);
+let s=L.make(),busy=false;
+const reels=[...document.querySelectorAll('.reel')];
+function render(){$('bal').textContent=s.balance;$('spins').textContent=s.spins;
+ $('big').textContent=s.biggest;}
+$('spin').onclick=()=>{if(busy)return;
+ if(s.over){s=L.make();reels.forEach((r,i)=>r.textContent=s.reels[i]);
+  $('msg').textContent='Fresh 500 chips. Pull the lever!';render();return;}
+ busy=true;reels.forEach(r=>r.classList.add('spin'));
+ const iv=setInterval(()=>reels.forEach(r=>
+  r.textContent=L.SYMBOLS[Math.floor(Math.random()*L.SYMBOLS.length)]),80);
+ setTimeout(()=>{clearInterval(iv);
+  const res=L.spin(s);
+  reels.forEach((r,i)=>{r.classList.remove('spin');r.textContent=res.reels[i];});
+  $('msg').textContent=res.win>=600?'🎉 JACKPOT +'+res.win+'!':
+   res.win>10?'Win +'+res.win+'!':res.win===10?'Chips back.':
+   s.over?L.rating(s):'No luck. Spin again?';
+  if(s.over)$('spin').textContent='Free refill';
+  busy=false;render();},650);};
+render();
+</script></body></html>

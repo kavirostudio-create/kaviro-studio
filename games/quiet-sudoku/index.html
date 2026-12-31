@@ -1,0 +1,58 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quiet Sudoku — Kaviro Games</title><link rel="stylesheet" href="../style.css"><style>
+#grid{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;max-width:440px;margin:0 auto}
+.cell{aspect-ratio:1;border-radius:10px;border:1px solid #d8d0bf;background:#fffdf8;
+font-size:clamp(20px,6vw,30px);color:#315c7a;padding:0}
+.cell.given{color:#20242b;font-weight:700;background:#f0ead9}
+.cell.sel{outline:3px solid #20242b;outline-offset:1px}
+.cell.bad{background:#f3d9d2;color:#b3543f}
+.cell.boxr{margin-right:8px}.cell.boxb{margin-bottom:8px}
+#pad{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+#pad button{width:52px;height:52px;border-radius:12px;font-size:20px;padding:0}
+</style></head><body><main class="wrap">
+<a class="back" href="../">← All games</a><h1>Quiet Sudoku</h1>
+<p class="sub">A gentle 6×6: every row, column and 3×2 box holds 1–6 once. Tap a cell, then a number.</p>
+<div class="card"><div id="grid"></div>
+<div class="hud"><span>Filled <b id="filled">0</b>/36</span>
+<span>Time <b id="time">0:00</b></span><span id="msg"></span></div>
+<div id="pad"></div>
+<div style="margin-top:16px;display:flex;gap:8px;flex-wrap:wrap">
+<button id="new">New puzzle</button>
+<button id="hint" class="ghost">Hint</button>
+<button id="clear" class="ghost">Erase cell</button></div>
+</div></main>
+<script src="logic.js"></script><script>
+let puzzle,board,sel,started,timer,done;
+function fmt(s){return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
+function render(){const g=document.getElementById('grid');g.innerHTML='';
+const bad=SudokuLogic.conflicts(board);
+board.forEach((row,r)=>row.forEach((v,c)=>{const b=document.createElement('button');
+b.className='cell'+(puzzle[r][c]?' given':'')+
+(sel&&sel.r===r&&sel.c===c?' sel':'')+(bad.has(r+','+c)?' bad':'')+
+(c===1||c===3?' boxr':'')+(r===2?' boxb':'');
+b.textContent=v||'';b.onclick=()=>{sel={r:r,c:c};render()};g.appendChild(b)}));
+document.getElementById('filled').textContent=SudokuLogic.filled(board);
+if(!done&&SudokuLogic.solved(board)){done=true;clearInterval(timer);
+document.getElementById('msg').textContent='Solved in '+
+fmt(Math.floor((Date.now()-started)/1000))+' — nicely done!'}}
+function reset(){const m=SudokuLogic.make(Math.random,18);
+puzzle=m.puzzle;board=m.puzzle.map(r=>r.slice());window._sol=m.solution;
+sel=null;done=false;started=Date.now();
+document.getElementById('msg').textContent='';
+clearInterval(timer);document.getElementById('time').textContent='0:00';
+timer=setInterval(()=>{document.getElementById('time').textContent=
+fmt(Math.floor((Date.now()-started)/1000))},500);render()}
+const pad=document.getElementById('pad');
+for(let n=1;n<=6;n++){const b=document.createElement('button');b.textContent=n;
+b.onclick=()=>{if(sel&&!puzzle[sel.r][sel.c]&&!done){board[sel.r][sel.c]=n;render()}};
+pad.appendChild(b)}
+document.getElementById('clear').onclick=()=>{
+if(sel&&!puzzle[sel.r][sel.c]){board[sel.r][sel.c]=0;render()}};
+document.getElementById('hint').onclick=()=>{if(done)return;
+const empty=[];board.forEach((row,r)=>row.forEach((v,c)=>{
+if(v!==window._sol[r][c])empty.push([r,c])}));
+if(!empty.length)return;const pick=empty[Math.floor(Math.random()*empty.length)];
+board[pick[0]][pick[1]]=window._sol[pick[0]][pick[1]];
+sel={r:pick[0],c:pick[1]};render()};
+document.getElementById('new').onclick=reset;reset();
+</script></body></html>

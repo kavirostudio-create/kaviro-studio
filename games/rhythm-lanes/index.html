@@ -1,0 +1,58 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rhythm Lanes — Kaviro Games</title><link rel="stylesheet" href="../style.css"></head><body><main class="wrap">
+<a class="back" href="../">← All games</a><h1>Rhythm Lanes</h1>
+<p class="sub">Notes fall down four lanes. Tap the lane — or press D, F, J, K — as each note crosses the line.</p>
+<div class="card"><canvas id="cv" width="640" height="440"></canvas>
+<div class="hud"><span>Score <b id="score">0</b></span><span>Combo <b id="combo">0</b></span>
+<span>Accuracy <b id="acc">—</b></span><span id="msg"></span></div>
+<button id="start">Start</button></div></main>
+<script src="logic.js"></script><script>
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+const colors=['#b98a6a','#a8b89a','#93a7b8','#c4a3b8'],keys=['d','f','j','k'];
+let notes=[],playing=false,t0=0,score=0,combo=0,counts,flash=[0,0,0,0];
+const HIT_Y=380,TRAVEL=1800;
+function reset(){notes=RhythmLogic.makeChart(32).map(n=>({...n,hit:false,missed:false}));
+score=0;combo=0;counts={Perfect:0,Great:0,Good:0,Miss:0};update()}
+function update(){document.getElementById('score').textContent=score;
+document.getElementById('combo').textContent=combo;
+const done=counts.Perfect+counts.Great+counts.Good+counts.Miss;
+document.getElementById('acc').textContent=done?RhythmLogic.accuracy(counts)+'%':'—'}
+function draw(now){ctx.fillStyle='#eef0ea';ctx.fillRect(0,0,640,440);
+for(let i=0;i<4;i++){const x=120+i*100;
+ctx.fillStyle=flash[i]>now?'#e3ddd0':'#f7f4ec';ctx.fillRect(x,20,84,400);
+ctx.fillStyle='#8a7a55';ctx.font='16px system-ui';ctx.textAlign='center';
+ctx.fillText(keys[i].toUpperCase(),x+42,428)}
+ctx.strokeStyle='#20242b';ctx.lineWidth=2;ctx.beginPath();
+ctx.moveTo(110,HIT_Y);ctx.lineTo(530,HIT_Y);ctx.stroke();
+if(playing||notes.length){const t=now-t0;
+for(const n of notes){if(n.hit||n.missed)continue;
+const y=HIT_Y-(n.time-t)/TRAVEL*(HIT_Y-30);
+if(y<-20||y>460)continue;
+ctx.fillStyle=colors[n.lane];ctx.beginPath();
+ctx.roundRect(128+n.lane*100,y-13,68,26,13);ctx.fill()}}}
+function tick(now){if(playing){const t=now-t0;
+for(const n of notes){if(!n.hit&&!n.missed&&t-n.time>140){
+n.missed=true;counts.Miss++;combo=0;
+document.getElementById('msg').textContent='Miss';update()}}
+if(notes.every(n=>n.hit||n.missed)){playing=false;
+document.getElementById('msg').textContent='Done — accuracy '+RhythmLogic.accuracy(counts)+'%';
+document.getElementById('start').textContent='Play again'}}
+draw(now);requestAnimationFrame(tick)}
+function press(lane){if(!playing)return;flash[lane]=performance.now()+120;
+const t=performance.now()-t0;
+let best=null,bestDelta=1e9;
+for(const n of notes){if(n.lane!==lane||n.hit||n.missed)continue;
+const d=Math.abs(t-n.time);if(d<bestDelta){bestDelta=d;best=n}}
+if(!best)return;const j=RhythmLogic.judge(t-best.time);
+if(j==='Miss')return;
+best.hit=true;counts[j]++;combo++;
+score+=RhythmLogic.points(j,combo);
+document.getElementById('msg').textContent=j;update()}
+document.getElementById('start').onclick=()=>{reset();playing=true;
+t0=performance.now();document.getElementById('msg').textContent=''};
+addEventListener('keydown',e=>{const i=keys.indexOf(e.key.toLowerCase());if(i>=0)press(i)});
+cv.addEventListener('pointerdown',e=>{const r=cv.getBoundingClientRect();
+const x=(e.clientX-r.left)/r.width*640;const lane=Math.floor((x-120)/100);
+if(lane>=0&&lane<4)press(lane)});
+reset();requestAnimationFrame(tick);
+</script></body></html>

@@ -1,0 +1,60 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Paper Snake — Kaviro Games</title><link rel="stylesheet" href="../style.css"><style>
+#board{max-width:520px;margin:0 auto}
+.pad{display:grid;grid-template-columns:repeat(3,64px);gap:8px;justify-content:center;margin-top:14px}
+.pad button{padding:12px 0}.pad .empty{visibility:hidden}
+</style></head><body><main class="wrap">
+<a class="back" href="../">← All games</a><h1>Paper Snake</h1>
+<p class="sub">Eat the apples, grow longer, don't bite yourself or the wall. Arrows, WASD, swipe, or the pad.</p>
+<div class="card"><canvas id="board" width="520" height="520"></canvas>
+<div class="hud"><span>Score <b id="score">0</b></span><span>Length <b id="len">3</b></span>
+<span>Best <b id="best">0</b></span><span id="msg">Press an arrow or tap Start</span></div>
+<button id="start">Start</button> <button id="pause" class="ghost">Pause</button>
+<div class="pad">
+<button class="empty"></button><button data-d="0,-1">↑</button><button class="empty"></button>
+<button data-d="-1,0">←</button><button data-d="0,1">↓</button><button data-d="1,0">→</button>
+</div></div></main>
+<script src="logic.js"></script><script>
+const cv=document.getElementById('board'),ctx=cv.getContext('2d');
+let s=SnakeLogic.make(20),timer=null,best=+localStorage.getItem('paper-snake-best')||0;
+document.getElementById('best').textContent=best;
+function draw(){const cell=cv.width/s.size;
+ctx.fillStyle='#eef0ea';ctx.fillRect(0,0,cv.width,cv.height);
+ctx.strokeStyle='rgba(32,36,43,.05)';
+for(let i=1;i<s.size;i++){ctx.beginPath();ctx.moveTo(i*cell,0);ctx.lineTo(i*cell,cv.height);ctx.stroke();
+ctx.beginPath();ctx.moveTo(0,i*cell);ctx.lineTo(cv.width,i*cell);ctx.stroke()}
+if(s.food){ctx.fillStyle='#b3543f';ctx.beginPath();
+ctx.arc((s.food.x+.5)*cell,(s.food.y+.5)*cell,cell*.36,0,7);ctx.fill();
+ctx.fillStyle='#5d7d4f';ctx.fillRect((s.food.x+.5)*cell-1,s.food.y*cell+2,3,6)}
+s.snake.forEach((p,i)=>{ctx.fillStyle=i===0?'#315c7a':'#6f96ad';
+const pad=i===0?1:3;ctx.beginPath();
+ctx.roundRect(p.x*cell+pad,p.y*cell+pad,cell-2*pad,cell-2*pad,6);ctx.fill()});
+document.getElementById('score').textContent=s.score;
+document.getElementById('len').textContent=s.snake.length}
+function stop(){clearInterval(timer);timer=null}
+function tick(){SnakeLogic.step(s);draw();
+if(!s.alive){stop();document.getElementById('msg').textContent='Game over — '+s.score+'. Start again?';
+if(s.score>best){best=s.score;localStorage.setItem('paper-snake-best',best);
+document.getElementById('best').textContent=best}return}
+stop();timer=setInterval(tick,SnakeLogic.speed(s.score))}
+function start(){s=SnakeLogic.make(20);document.getElementById('msg').textContent='';draw();stop();
+timer=setInterval(tick,SnakeLogic.speed(0))}
+function go(x,y){SnakeLogic.turn(s,{x:x,y:y});if(!timer&&s.alive)start()}
+document.getElementById('start').onclick=start;
+document.getElementById('pause').onclick=()=>{if(timer){stop();
+document.getElementById('msg').textContent='Paused'}else if(s.alive){
+timer=setInterval(tick,SnakeLogic.speed(s.score));
+document.getElementById('msg').textContent=''}};
+document.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{
+const p=b.dataset.d.split(',').map(Number);go(p[0],p[1])});
+addEventListener('keydown',e=>{const k=e.key.toLowerCase();
+const map={arrowup:[0,-1],w:[0,-1],arrowdown:[0,1],s:[0,1],
+arrowleft:[-1,0],a:[-1,0],arrowright:[1,0],d:[1,0]};
+if(map[k]){e.preventDefault();go(map[k][0],map[k][1])}});
+let tx,ty;cv.addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
+cv.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-tx,
+dy=e.changedTouches[0].clientY-ty;
+if(Math.max(Math.abs(dx),Math.abs(dy))<24)return;
+if(Math.abs(dx)>Math.abs(dy))go(Math.sign(dx),0);else go(0,Math.sign(dy))});
+draw();
+</script></body></html>

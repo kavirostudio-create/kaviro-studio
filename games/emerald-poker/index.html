@@ -1,0 +1,57 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Emerald Poker — Kaviro Games</title><link rel="stylesheet" href="../style.css"><style>
+body{background:radial-gradient(900px 600px at 50% -10%,#14634a,#05231a);color:#eafff4}
+.sub,.hud{color:#a9dcc4}.hud b{color:#fff}.back{color:#6fe3ae}
+.card{background:linear-gradient(180deg,#0d4a37,#07301f);border-color:#2e8a64;box-shadow:0 30px 60px rgba(0,0,0,.55)}
+#hand{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;max-width:620px;width:100%;min-width:0;margin:10px auto}
+.playing{min-width:0;overflow:hidden;aspect-ratio:.72;border-radius:14px;border:2px solid #d8c690;cursor:pointer;padding:6px;
+ background:linear-gradient(160deg,#fffdf4,#efe6cd);color:#17352a;
+ font-size:clamp(22px,6vw,38px);font-weight:800;box-shadow:0 10px 22px rgba(0,0,0,.45);
+ display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+.playing.red{color:#b3273a}
+.playing small{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#8a7a55}
+.playing.held{outline:4px solid #ffd166;outline-offset:-4px;transform:translateY(-8px)}
+.playing:disabled{cursor:default}
+.paytable{display:flex;flex-wrap:wrap;gap:6px 16px;color:#a9dcc4;font-size:13px;margin-top:14px}
+.paytable b{color:#ffd166}
+button.main{background:linear-gradient(180deg,#ffd98a,#c99a2e);color:#33240a;border-color:#a87f24;font-weight:800}
+button.ghost{color:#eafff4;border-color:#6fe3ae}
+@media(max-width:560px){.wrap{padding:20px 10px 40px}.card{padding:14px 10px}#hand{gap:5px}.playing{padding:2px;border-radius:9px;font-size:clamp(17px,6vw,24px);gap:2px}.playing small{font-size:7px;letter-spacing:.02em;line-height:1.1;text-align:center}.paytable{gap:4px 10px;font-size:12px}}
+@media(max-width:340px){.wrap{padding-inline:6px}.card{padding-inline:6px}#hand{gap:3px}.playing{font-size:16px}.playing small{font-size:6px}}
+</style></head><body><main class="wrap">
+<a class="back" href="../">← All games</a><h1>Emerald Poker</h1>
+<p class="sub">Jacks-or-Better video poker on emerald velvet. Free chips only — 500 to start. Deal, tap the cards to hold, then draw. A pair of jacks pays your bet back; a royal flush pays 250×.</p>
+<div class="card"><div id="hand"></div>
+<div class="hud"><span>Chips <b id="balance">500</b></span><span>Bet <b id="bet">10</b></span>
+<span>Won <b id="won">0</b></span><span id="msg">Place your bet and deal.</span></div>
+<button id="betbtn" class="ghost">Bet +10</button>
+<button id="action" class="main">Deal</button>
+<div class="paytable" id="pays"></div></div></main>
+<script src="logic.js"></script><script>
+const L=PokerLogic,$=id=>document.getElementById(id);
+let s=L.make();
+$('pays').innerHTML=L.PAYS.map(([n,m])=>'<span>'+n+' <b>'+m+'×</b></span>').join('');
+function render(){
+  const cards=s.hand.length?s.hand:Array.from({length:5},()=>null);
+  $('hand').innerHTML=cards.map((c,i)=>{
+    if(!c)return '<button class="playing" disabled>🂠<small>Kaviro</small></button>';
+    const red=c.s===1||c.s===2;
+    return '<button class="playing'+(red?' red':'')+(s.held[i]?' held':'')+'" data-i="'+i+'" '+
+      (s.phase==='draw'?'':'disabled')+'>'+L.label(c)+'<small>'+(s.held[i]?'Held':'Tap to hold')+'</small></button>';
+  }).join('');
+  document.querySelectorAll('.playing[data-i]').forEach(el=>el.onclick=()=>{
+    L.toggleHold(s,+el.dataset.i);render();});
+  $('balance').textContent=s.balance;$('bet').textContent=s.bet;$('won').textContent=s.won;
+  $('action').textContent=s.phase==='draw'?'Draw':(s.balance<=0?'Take 500 chips':'Deal');
+  $('betbtn').disabled=s.phase==='draw';
+}
+$('betbtn').onclick=()=>{L.cycleBet(s);render();};
+$('action').onclick=()=>{
+  if(s.phase==='draw'){const r=L.draw(s);
+    $('msg').textContent=r.mult?r.name+' — you win '+s.won+' chips!':r.name+'. The felt wins this one.';
+    if(s.balance<=0)$('msg').textContent+=' '+L.rating(s);
+  }else if(s.balance<=0){s=L.make();$('msg').textContent='500 fresh chips. Deal!';}
+  else if(L.deal(s)){$('msg').textContent='Tap cards to hold, then Draw.';}
+  render();};
+render();
+</script></body></html>

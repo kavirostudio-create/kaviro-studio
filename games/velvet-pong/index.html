@@ -1,0 +1,41 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Velvet Pong — Kaviro Games</title><link rel="stylesheet" href="../style.css"><style>
+body{background:radial-gradient(900px 600px at 50% -10%,#33102a,#160714);color:#f3dce9}
+.sub,.hud{color:#d3a9c4}.hud b{color:#ffe9f5}.back{color:#e8a2c8}
+.card{background:linear-gradient(160deg,#2a0e22,#190816);border-color:#6e2a55;box-shadow:0 30px 60px rgba(0,0,0,.5)}
+canvas{background:radial-gradient(600px 340px at 50% 40%,#3d1533,#1d0a1a)}
+button{background:linear-gradient(180deg,#8a2a66,#57173f);color:#ffe9f5;border-color:#3d0f2c}</style></head><body><main class="wrap">
+<a class="back" href="../">← All games</a><h1>Velvet Pong</h1>
+<p class="sub">First to 7 against the house paddle. Move with mouse, touch, or ↑ ↓ keys.</p>
+<div class="card"><canvas id="cv" width="640" height="400"></canvas>
+<div class="hud"><span>You <b id="sl">0</b></span><span>House <b id="sr">0</b></span><span id="msg"></span></div>
+<button id="restart">New match</button></div></main>
+<script src="logic.js"></script><script>
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+let s,keys={},pointerY=null,last=performance.now(),done=false;
+addEventListener('keydown',e=>keys[e.key]=true);addEventListener('keyup',e=>keys[e.key]=false);
+function pos(e){const r=cv.getBoundingClientRect();const t=e.touches?e.touches[0]:e;
+ pointerY=(t.clientY-r.top)*400/r.height}
+cv.addEventListener('mousemove',pos);cv.addEventListener('touchmove',e=>{pos(e);e.preventDefault()},{passive:false});
+function draw(){ctx.clearRect(0,0,640,400);
+ ctx.strokeStyle='rgba(255,220,240,.25)';ctx.setLineDash([8,10]);
+ ctx.beginPath();ctx.moveTo(320,0);ctx.lineTo(320,400);ctx.stroke();ctx.setLineDash([]);
+ const paddle=(x,p,c)=>{const g=ctx.createLinearGradient(x,0,x+12,0);
+  g.addColorStop(0,'#fff0f8');g.addColorStop(.5,c);g.addColorStop(1,'#57173f');
+  ctx.fillStyle=g;ctx.beginPath();ctx.roundRect(x,p.y-p.h/2,12,p.h,6);ctx.fill()};
+ paddle(12,s.left,'#e8a2c8');paddle(616,s.right,'#c86aa4');
+ const g=ctx.createRadialGradient(s.ball.x-3,s.ball.y-3,2,s.ball.x,s.ball.y,11);
+ g.addColorStop(0,'#ffffff');g.addColorStop(.6,'#f6c9e2');g.addColorStop(1,'#a83d7e');
+ ctx.fillStyle=g;ctx.beginPath();ctx.arc(s.ball.x,s.ball.y,s.ball.r,0,7);ctx.fill();
+ document.getElementById('sl').textContent=s.scoreL;
+ document.getElementById('sr').textContent=s.scoreR}
+function frame(now){const dt=Math.min(.033,(now-last)/1000);last=now;
+ if(!done){PongLogic.step(s,dt,{up:keys.ArrowUp,down:keys.ArrowDown,pointerY:pointerY});
+  const w=PongLogic.winner(s);
+  if(w){done=true;document.getElementById('msg').textContent=
+   w==='left'?'You take the velvet crown 🏆':'The house wins this time.'}}
+ draw();requestAnimationFrame(frame)}
+function reset(){s=PongLogic.make();done=false;pointerY=null;
+ document.getElementById('msg').textContent=''}
+document.getElementById('restart').onclick=reset;reset();requestAnimationFrame(frame);
+</script></body></html>

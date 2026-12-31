@@ -1,0 +1,54 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Silk Trader — Kaviro Games</title><link rel="stylesheet" href="../style.css"><style>
+body{background:radial-gradient(900px 600px at 50% -10%,#5a1f2b,#1d070c);color:#ffeef0}
+.sub,.hud{color:#d9a7b0}.hud b{color:#fff}.back{color:#e8c468}
+.card{background:linear-gradient(180deg,#3a1220,#220a13);border-color:#6e2438;box-shadow:0 30px 60px rgba(0,0,0,.6)}
+#goods{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px}
+.good{border-radius:16px;padding:16px;color:#2a1503;
+ box-shadow:0 12px 24px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.7)}
+.good h3{margin:0 0 4px;font-size:20px}.good .price{font-size:30px;font-weight:800}
+.good .chg{font-weight:700}.up{color:#14632e}.down{color:#9c1c1c}
+.good .row{display:flex;gap:8px;margin-top:12px}
+.good button{flex:1;padding:8px 0;font-weight:700}
+button{background:linear-gradient(180deg,#e8c468,#a97f2c);color:#241a05;border-color:#6e5316;font-weight:700}
+button.ghost{background:transparent;color:#e8c468;border-color:#a97f2c}
+#news{font-style:italic;color:#f3d9a4;margin:16px 0 0}
+</style></head><body><main class="wrap">
+<a class="back" href="../">← All games</a><h1>Silk Trader</h1>
+<p class="sub">Twelve days on the caravan route with 300 gold. Buy low, sell high, watch the news — prices swing hard. Everything must be sold by the final day.</p>
+<div class="card"><div class="hud" style="margin-top:0">
+<span>Day <b id="day">1 / 12</b></span><span>Cash <b id="cash">300</b></span>
+<span>Net worth <b id="worth">300</b></span><span>Best <b id="best">—</b></span></div>
+<div id="goods"></div><p id="news"></p>
+<div style="display:flex;gap:10px;margin-top:18px;flex-wrap:wrap">
+<button id="next">Next day →</button><button id="restart" class="ghost">New caravan</button></div>
+</div></main>
+<script src="logic.js"></script><script>
+const L=TraderLogic,$=id=>document.getElementById(id);
+const SKIN={silk:'linear-gradient(150deg,#fdf3ff,#e3b8e8 55%,#b57fc4)',
+ spice:'linear-gradient(150deg,#ffe9d2,#f2a65a 55%,#c05e1d)',
+ tea:'linear-gradient(150deg,#eef7dc,#a9cc7a 55%,#5d8a35)',
+ jade:'linear-gradient(150deg,#dcfff0,#63c79a 55%,#1f7a55)'};
+let s,best=+localStorage.getItem('trader-best')||0;
+function render(){$('day').textContent=s.day+' / '+s.days;
+ $('cash').textContent=s.cash;$('worth').textContent=L.worth(s);
+ $('best').textContent=best||'—';$('news').textContent=s.news;
+ $('goods').innerHTML=s.goods.map(g=>'<div class="good" style="background:'+SKIN[g.id]+'">'+
+  '<h3>'+g.name+'</h3><div class="price">'+g.price+' <small>gold</small></div>'+
+  '<div class="chg '+(g.change>0?'up':g.change<0?'down':'')+'">'+
+  (g.change>0?'▲ +'+g.change:g.change<0?'▼ '+g.change:'— steady')+'</div>'+
+  '<div>You hold <b>'+g.owned+'</b></div><div class="row">'+
+  '<button data-buy="'+g.id+'">Buy 1</button><button data-buy5="'+g.id+'">Buy 5</button>'+
+  '<button data-sell="'+g.id+'">Sell all</button></div></div>').join('');
+ document.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>{L.buy(s,b.dataset.buy,1);render()});
+ document.querySelectorAll('[data-buy5]').forEach(b=>b.onclick=()=>{L.buy(s,b.dataset.buy5,5);render()});
+ document.querySelectorAll('[data-sell]').forEach(b=>b.onclick=()=>{L.sell(s,b.dataset.sell,999);render()});
+ $('next').disabled=L.over(s);
+ if(L.over(s)){$('news').textContent=L.verdict(s)+
+   (s.goods.some(g=>g.owned)?' (Unsold goods counted at market price.)':'');
+  if(L.worth(s)>best){best=L.worth(s);localStorage.setItem('trader-best',best);
+   $('best').textContent=best}}}
+$('next').onclick=()=>{L.nextDay(s);render()};
+function reset(){s=L.make();render()}
+$('restart').onclick=reset;reset();
+</script></body></html>

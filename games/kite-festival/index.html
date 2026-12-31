@@ -1,0 +1,65 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kite Festival — Kaviro Games</title><style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#bfe3f2;color:#173a4d;text-align:center}
+main{max-width:760px;margin:0 auto;padding:16px}h1{margin:4px 0;font-size:32px}.sub{opacity:.88;margin:0 0 10px;line-height:1.45}
+.bar{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px 0}
+.pill{background:rgba(127,127,127,.16);border:1px solid rgba(127,127,127,.4);border-radius:999px;padding:6px 14px;font-weight:700}
+button{background:#d97706;color:#fff;border:0;border-radius:999px;padding:9px 18px;font-weight:800;cursor:pointer;font:inherit}
+button.ghost{background:transparent;color:#173a4d;border:1px solid #173a4d}button:active{transform:translateY(1px)}
+canvas{border-radius:18px;box-shadow:0 14px 44px rgba(0,0,0,.35);max-width:100%;touch-action:none}
+a{color:#d97706}.hint{opacity:.85;font-size:14px;line-height:1.5}#msg{font-weight:800;min-height:24px}
+</style></head><body><main><div>◆ KAVIRO STUDIO</div><h1>Kite Festival</h1><p class="sub">Hold to climb, release to sink. Thread the festival rings and dodge the storm clouds on a gusty day.</p>
+<div class="bar"><span class="pill">Rings <span id="rings">0</span></span><span class="pill">Lives <span id="lives">3</span></span>
+<span class="pill">Time <span id="time">60</span></span><span class="pill">Best <span id="best">0</span></span>
+<button id="restart">↻ Fly again</button></div>
+<canvas id="cv" width="680" height="440"></canvas><div id="msg"></div><p class="hint" id="hint"></p><p><a href="../">← All Kaviro games</a></p></main>
+<script src="logic.js"></script><script>'use strict';var L=window.KiteFestival,cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+var kite,holding,items,rings,lives,timeLeft,t0,playing,spawnIn,last;
+var best=+localStorage.getItem('kite-festival-best')||0;document.getElementById('best').textContent=best;
+document.getElementById('hint').textContent='Hold mouse / touch / Space to climb, release to sink. Wind gusts push you around — watch the grass lean.';
+function reset(){kite={y:220,vy:0};holding=false;items=[];rings=0;lives=3;timeLeft=60;
+ playing=true;spawnIn=.6;last=0;t0=performance.now();
+ document.getElementById('msg').textContent='';requestAnimationFrame(frame)}
+function draw(t){var g=ctx.createLinearGradient(0,0,0,440);
+ g.addColorStop(0,'#7ec8e8');g.addColorStop(.8,'#dff3fb');g.addColorStop(1,'#9ed08a');
+ ctx.fillStyle=g;ctx.fillRect(0,0,680,440);
+ ctx.fillStyle='#7fb069';ctx.fillRect(0,408,680,32);
+ var wind=L.gustAt(t);ctx.strokeStyle='#4d7c4d';ctx.lineWidth=2;
+ for(var i=0;i<40;i++){var x=(i*53)%680;ctx.beginPath();ctx.moveTo(x,440);
+  ctx.lineTo(x+wind*.09,418);ctx.stroke()}
+ items.forEach(function(it){if(it.kind==='ring'){ctx.strokeStyle='#f59e0b';ctx.lineWidth=7;
+   ctx.beginPath();ctx.arc(it.x,it.y,30,0,7);ctx.stroke()}
+  else{ctx.fillStyle='rgba(71,85,105,.92)';ctx.beginPath();
+   ctx.ellipse(it.x,it.y,46,24,0,0,7);ctx.ellipse(it.x-30,it.y+8,32,18,0,0,7);
+   ctx.ellipse(it.x+32,it.y+8,34,19,0,0,7);ctx.fill()}});
+ var kx=150;ctx.strokeStyle='rgba(23,58,77,.55)';ctx.lineWidth=2;ctx.beginPath();
+ ctx.moveTo(kx,kite.y+18);ctx.quadraticCurveTo(kx-40,kite.y+90,60,436);ctx.stroke();
+ ctx.save();ctx.translate(kx,kite.y);ctx.rotate(Math.max(-.4,Math.min(.4,kite.vy/700)));
+ ctx.fillStyle='#e11d48';ctx.beginPath();ctx.moveTo(0,-30);ctx.lineTo(24,0);ctx.lineTo(0,36);ctx.lineTo(-24,0);ctx.fill();
+ ctx.fillStyle='#f59e0b';ctx.beginPath();ctx.moveTo(0,-30);ctx.lineTo(24,0);ctx.lineTo(0,0);ctx.fill();
+ ctx.restore();
+ document.getElementById('rings').textContent=rings;
+ document.getElementById('lives').textContent=lives;
+ document.getElementById('time').textContent=Math.max(0,Math.ceil(timeLeft))}
+function frame(ts){if(!playing)return;var dt=last?Math.min(.033,(ts-last)/1000):.016;last=ts;
+ var t=(ts-t0)/1000;timeLeft=60-t;
+ kite=L.stepKite(kite,holding,L.gustAt(t),dt);
+ spawnIn-=dt;if(spawnIn<=0){spawnIn=1.15+Math.random()*.8;
+  items.push({kind:Math.random()<.68?'ring':'cloud',x:720,y:70+Math.random()*300,hit:false})}
+ items.forEach(function(it){it.x-=205*dt;
+  if(!it.hit&&Math.abs(it.x-150)<16){it.hit=true;
+   if(it.kind==='ring'&&L.ringHit(kite.y,it)){rings++;
+    document.getElementById('msg').textContent='◎ Through the ring!'}
+   if(it.kind==='cloud'&&L.cloudHit(kite.y,it)){lives--;
+    document.getElementById('msg').textContent='⛈ Storm cloud! '+lives+' lives left.'}}});
+ items=items.filter(function(it){return it.x>-70});
+ draw(t);
+ if(lives<=0||timeLeft<=0){playing=false;
+  if(rings>best){best=rings;localStorage.setItem('kite-festival-best',best);document.getElementById('best').textContent=best}
+  document.getElementById('msg').textContent='Festival over — '+rings+' rings threaded.';return}
+ requestAnimationFrame(frame)}
+cv.addEventListener('pointerdown',function(e){e.preventDefault();holding=true});
+['pointerup','pointerleave','pointercancel'].forEach(function(t){cv.addEventListener(t,function(){holding=false})});
+document.addEventListener('keydown',function(e){if(e.code==='Space'){holding=true;e.preventDefault()}});
+document.addEventListener('keyup',function(e){if(e.code==='Space')holding=false});
+document.getElementById('restart').onclick=reset;reset();</script></body></html>

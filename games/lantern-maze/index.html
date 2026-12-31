@@ -1,0 +1,29 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lantern Maze — Kaviro Games</title><link rel="stylesheet" href="../style.css"><style>
+.pad{display:grid;grid-template-columns:repeat(3,56px);gap:6px;justify-content:center;margin-top:14px}
+.pad button{padding:12px 0}.pad .empty{visibility:hidden}</style></head><body><main class="wrap">
+<a class="back" href="../">← All games</a><h1>Lantern Maze</h1>
+<p class="sub">Guide the lantern to the garden gate. Arrow keys, WASD, swipe, or the pad.</p>
+<div class="card"><canvas id="cv" width="520" height="520"></canvas>
+<div class="hud"><span>Steps <b id="steps">0</b></span><span>Level <b id="lvl">1</b></span><span id="msg"></span></div>
+<div class="pad"><span class="empty"></span><button data-d="-1,0">↑</button><span class="empty"></span>
+<button data-d="0,-1">←</button><button data-d="1,0">↓</button><button data-d="0,1">→</button></div></div></main>
+<script src="logic.js"></script><script>
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d');let g,pos,steps,level=1;
+function start(){const size=11+Math.min(10,(level-1)*2);g=MazeLogic.make(size);pos={r:1,c:1};steps=0;draw()}
+function draw(){const n=g.length,s=520/n;ctx.fillStyle='#eef0ea';ctx.fillRect(0,0,520,520);
+for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(g[r][c]){ctx.fillStyle='#5b6270';ctx.fillRect(c*s,r*s,s,s)}
+ctx.fillStyle='#7d9b76';ctx.fillRect((n-2)*s,(n-2)*s,s,s);
+ctx.fillStyle='#c8a86a';ctx.beginPath();ctx.arc((pos.c+.5)*s,(pos.r+.5)*s,s*.34,0,7);ctx.fill();
+document.getElementById('steps').textContent=steps;document.getElementById('lvl').textContent=level}
+function go(dr,dc){const np=MazeLogic.move(g,pos,dr,dc);if(np!==pos){pos=np;steps++}draw();
+if(MazeLogic.solved(g,pos)){document.getElementById('msg').textContent='Gate reached in '+steps+' steps! Next maze…';
+level++;setTimeout(()=>{document.getElementById('msg').textContent='';start()},900)}}
+addEventListener('keydown',e=>{const m={ArrowUp:[-1,0],w:[-1,0],ArrowDown:[1,0],s:[1,0],ArrowLeft:[0,-1],a:[0,-1],ArrowRight:[0,1],d:[0,1]}[e.key];
+if(m){e.preventDefault();go(m[0],m[1])}});
+document.querySelectorAll('.pad button').forEach(b=>b.onclick=()=>{const[a,c]=b.dataset.d.split(',').map(Number);go(a,c)});
+let tx,ty;cv.ontouchstart=e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY};
+cv.ontouchend=e=>{const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;
+if(Math.abs(dx)>Math.abs(dy))go(0,dx>0?1:-1);else go(dy>0?1:-1,0)};
+start();
+</script></body></html>

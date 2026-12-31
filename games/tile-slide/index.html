@@ -1,0 +1,44 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tile Slide — Kaviro Games</title><link rel="stylesheet" href="../style.css"><style>
+body{background:radial-gradient(900px 600px at 50% -10%,#e8e2d4,#cfc6b2);color:#2a2418}
+.sub,.hud{color:#6b6250}.hud b{color:#2a2418}
+.card{background:linear-gradient(160deg,#f7f2e6,#e2dac8);border-color:#b8ac92;box-shadow:0 30px 60px rgba(80,65,35,.3)}
+.board{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:420px;margin:0 auto;
+background:linear-gradient(160deg,#3a3428,#211d15);padding:12px;border-radius:18px;
+box-shadow:inset 0 2px 14px rgba(0,0,0,.7),0 18px 34px rgba(80,65,35,.35)}
+.tile{aspect-ratio:1;border-radius:12px;display:flex;align-items:center;justify-content:center;
+font-size:42px;font-weight:700;cursor:pointer;color:#3a2c10;
+background:linear-gradient(150deg,#fdf3d0,#e8c96a 55%,#b8902e);
+box-shadow:inset 0 2px 0 rgba(255,255,255,.8),inset 0 -8px 14px rgba(120,85,10,.45),0 8px 16px rgba(0,0,0,.45)}
+.tile.empty{background:transparent;box-shadow:inset 0 3px 12px rgba(0,0,0,.6);cursor:default}
+button{background:linear-gradient(180deg,#4a4230,#2a2418);color:#f6e8c0;border-color:#211d15}</style></head><body><main class="wrap">
+<a class="back" href="../">← All games</a><h1>Tile Slide</h1>
+<p class="sub">Slide the golden tiles into order, 1 to 8. Tap a tile next to the empty space — or use arrow keys.</p>
+<div class="card"><div class="board" id="board"></div>
+<div class="hud"><span>Moves <b id="moves">0</b></span><span>Time <b id="time">0</b>s</span>
+<span>Best <b id="best">0</b></span><span id="msg"></span></div>
+<button id="restart">Shuffle</button></div></main>
+<script src="logic.js"></script><script>
+let board,moves,start,timer,done;
+let best=+localStorage.getItem('slide-best')||0;
+const $=id=>document.getElementById(id);
+function render(){const b=$('board');b.innerHTML='';
+ board.forEach((v,i)=>{const d=document.createElement('div');
+  d.className='tile'+(v?'':' empty');d.textContent=v||'';d.onclick=()=>tap(i);b.appendChild(d)});
+ $('moves').textContent=moves;$('best').textContent=best}
+function tap(i){if(done||!SlideLogic.canMove(board,i))return;
+ board=SlideLogic.move(board,i);moves++;
+ if(SlideLogic.won(board)){done=true;clearInterval(timer);
+  const secs=Math.round((Date.now()-start)/1000),s=SlideLogic.score(moves,secs);
+  $('msg').textContent='Solved in '+moves+' moves — '+s+' points';
+  if(s>best){best=s;localStorage.setItem('slide-best',best)}}
+ render()}
+document.addEventListener('keydown',e=>{const z=board.indexOf(0);
+ const map={ArrowLeft:z+1,ArrowRight:z-1,ArrowUp:z+3,ArrowDown:z-3};
+ if(map[e.key]!==undefined&&map[e.key]>=0&&map[e.key]<9){tap(map[e.key]);e.preventDefault()}});
+function reset(){board=SlideLogic.shuffle();moves=0;done=false;start=Date.now();
+ $('msg').textContent='';clearInterval(timer);
+ timer=setInterval(()=>$('time').textContent=Math.round((Date.now()-start)/1000),500);
+ $('time').textContent=0;render()}
+$('restart').onclick=reset;reset();
+</script></body></html>

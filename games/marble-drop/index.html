@@ -1,0 +1,46 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Marble Drop — Kaviro Games</title><link rel="stylesheet" href="../style.css"><style>
+body{background:radial-gradient(1000px 600px at 50% -10%,#3a3f4a,#17191f);color:#f2ead8}
+.sub,.hud{color:#b9b2a0}.hud b{color:#f6d98a}.card{background:linear-gradient(160deg,#262a33,#14161c);border-color:#4a4230;box-shadow:0 30px 60px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.08)}
+canvas{background:linear-gradient(180deg,#20242e,#111319);box-shadow:inset 0 0 60px rgba(0,0,0,.6)}
+button{background:linear-gradient(180deg,#f0d48a,#c9a44c);color:#241c08;border-color:#8a6d2a;box-shadow:0 6px 16px rgba(0,0,0,.4)}
+a{color:#f0d48a}</style></head><body><main class="wrap">
+<a class="back" href="../">← All games</a><h1>Marble Drop</h1>
+<p class="sub">Move to aim, click or tap to drop a golden marble through the pegs. Ten marbles — the centre slot pays 250.</p>
+<div class="card"><canvas id="c" width="640" height="560"></canvas>
+<div class="hud"><span>Score <b id="score">0</b></span><span>Marbles <b id="left">10</b></span><span>Best <b id="best">0</b></span><span id="msg"></span></div>
+<button id="restart">New game</button></div></main>
+<script src="logic.js"></script><script>
+const cv=document.getElementById('c'),x=cv.getContext('2d'),W=640,H=560;
+const pegs=MarbleLogic.pegs(W,H);let aim=320,ball=null,score=0,left=10;
+let best=+localStorage.getItem('marble-best')||0;
+function hud(){scoreEl.textContent=score;leftEl.textContent=left;bestEl.textContent=best}
+const scoreEl=document.getElementById('score'),leftEl=document.getElementById('left'),bestEl=document.getElementById('best'),msg=document.getElementById('msg');
+function draw(){x.clearRect(0,0,W,H);
+ // slots
+ for(let i=0;i<9;i++){const sx=i*(W/9);const g=x.createLinearGradient(0,H-70,0,H);
+  g.addColorStop(0,i===4?'#8a6d2a':'#2b2f3a');g.addColorStop(1,'#0d0f13');x.fillStyle=g;
+  x.fillRect(sx+2,H-64,W/9-4,60);x.fillStyle='#f6d98a';x.font='bold 15px system-ui';x.textAlign='center';
+  x.fillText(MarbleLogic.SLOTS[i],sx+W/18,H-28)}
+ for(const p of pegs){const g=x.createRadialGradient(p.x-2,p.y-3,1,p.x,p.y,8);
+  g.addColorStop(0,'#fff');g.addColorStop(.5,'#c8ccd6');g.addColorStop(1,'#5a5f6d');
+  x.fillStyle=g;x.beginPath();x.arc(p.x,p.y,p.r,0,7);x.fill()}
+ const show=ball||{x:aim,y:34,r:13};
+ const g=x.createRadialGradient(show.x-5,show.y-6,2,show.x,show.y,15);
+ g.addColorStop(0,'#fff8dd');g.addColorStop(.45,'#f0c75e');g.addColorStop(1,'#8a5a12');
+ x.fillStyle=g;x.beginPath();x.arc(show.x,show.y,show.r,0,7);x.fill();
+ x.fillStyle='rgba(255,255,255,.85)';x.beginPath();x.arc(show.x-4,show.y-5,3.5,0,7);x.fill()}
+let last=performance.now();
+function loop(now){const dt=Math.min(.033,(now-last)/1000);last=now;
+ if(ball){for(let k=0;k<3;k++)if(MarbleLogic.step(ball,pegs,dt/3,H)){const s=MarbleLogic.scoreAt(ball.x,W);
+   score+=s;msg.textContent='+'+s;ball=null;
+   if(!left){msg.textContent='Final score '+score;if(score>best){best=score;localStorage.setItem('marble-best',best)}}
+   hud();break}}
+ draw();requestAnimationFrame(loop)}
+function pos(e){const r=cv.getBoundingClientRect();const cx=(e.touches?e.touches[0].clientX:e.clientX);
+ aim=Math.max(20,Math.min(W-20,(cx-r.left)*W/r.width))}
+cv.addEventListener('mousemove',pos);cv.addEventListener('touchmove',e=>{pos(e);e.preventDefault()},{passive:false});
+cv.addEventListener('click',e=>{pos(e);if(ball||!left)return;left--;ball={x:aim,y:34,vx:(Math.random()-.5)*30,vy:0,r:13};hud()});
+document.getElementById('restart').onclick=()=>{score=0;left=10;ball=null;msg.textContent='';hud()};
+hud();requestAnimationFrame(loop);
+</script></body></html>

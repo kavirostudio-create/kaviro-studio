@@ -1,0 +1,58 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quartz Typist — Kaviro Games</title><link rel="stylesheet" href="../style.css"><style>
+body{background:linear-gradient(180deg,#eef4f6,#dbe7ec);color:#17303c}
+.sub,.hud{color:#4c6a78}.hud b{color:#17303c}.back{color:#2b7a9e}
+.card{background:rgba(255,255,255,.82);border-color:#c3d6de;box-shadow:0 24px 50px rgba(40,90,110,.16);backdrop-filter:blur(6px)}
+#words{font-size:clamp(22px,6vw,36px);letter-spacing:.04em;text-align:center;margin:18px 0 6px;font-weight:700}
+#words .now{color:#0e7ba8;text-decoration:underline;text-underline-offset:6px}
+#words .next{color:#9db8c2;font-weight:500}
+#input{width:100%;font:inherit;font-size:24px;text-align:center;padding:14px;border-radius:14px;
+ border:2px solid #b9d2dc;background:#fff;color:#17303c;outline:none}
+#input:focus{border-color:#0e7ba8}
+#input.bad{border-color:#d9534f;background:#fdf0ef}
+#input.good{border-color:#3d9970;background:#eef8f3}
+.bar{height:8px;border-radius:99px;background:#d3e2e9;overflow:hidden;margin:14px 0 4px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#35b6d9,#0e7ba8);width:100%}
+button.main{background:#0e7ba8;border-color:#0e7ba8;font-weight:700}
+</style></head><body><main class="wrap">
+<a class="back" href="../">← All games</a><h1>Quartz Typist</h1>
+<p class="sub">Sixty seconds, a stream of quartz-clear words. Type each word and press Space or Enter. Correct words build a streak bonus; a typo costs 15 points and breaks the streak.</p>
+<div class="card">
+<div id="words"></div>
+<input id="input" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Press Start, then type here">
+<div class="bar"><i id="timebar"></i></div>
+<div class="hud"><span>Score <b id="score">0</b></span><span>Time <b id="time">60</b>s</span>
+<span>Words <b id="correct">0</b></span><span>Streak <b id="streak">0</b></span>
+<span>WPM <b id="wpm">0</b></span><span id="msg">Press Start!</span></div>
+<button id="start" class="main">Start</button></div></main>
+<script src="logic.js"></script><script>
+const L=TypistLogic,$=id=>document.getElementById(id);
+let s=L.make(),running=false,last=null;
+function render(){
+  const upcoming=s.queue.slice(s.index,s.index+4);
+  $('words').innerHTML=upcoming.map((w,i)=>'<span class="'+(i===0?'now':'next')+'">'+w+'</span>').join(' ');
+  $('score').textContent=s.score;$('correct').textContent=s.correct;
+  $('streak').textContent=s.streak;$('wpm').textContent=L.wpm(s);
+  $('time').textContent=Math.ceil(s.timeLeft);
+  $('timebar').style.width=(s.timeLeft/60*100)+'%';
+}
+function frame(now){if(!running)return;
+  const dt=Math.min(0.05,(now-last)/1000);last=now;L.tick(s,dt);render();
+  if(s.over){running=false;$('input').disabled=true;
+    $('msg').textContent=L.rating(s)+' '+L.wpm(s)+' WPM, '+L.accuracy(s)+'% accuracy, best streak '+s.bestStreak+'.';
+    $('start').textContent='Play again';return;}
+  requestAnimationFrame(frame);}
+$('input').addEventListener('keydown',e=>{
+  if(!running)return;
+  if(e.key===' '||e.key==='Enter'){e.preventDefault();
+    const r=L.submit(s,$('input').value);if(!r.ok)return;
+    $('input').value='';
+    $('input').className=r.correct?'good':'bad';
+    $('msg').textContent=r.correct?('+'+r.points):('It was “'+r.word+'” −15');
+    setTimeout(()=>$('input').className='',220);render();}
+});
+$('start').onclick=()=>{s=L.make();running=true;last=performance.now();
+  $('input').disabled=false;$('input').value='';$('input').focus();
+  $('msg').textContent='Type!';render();requestAnimationFrame(frame);};
+$('input').disabled=true;render();
+</script></body></html>

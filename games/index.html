@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kaviro Games — 85 small browser games</title>
+<meta name="description" content="85 small browser games by Kaviro Studio. Search, filter, save favourites and play instantly — no installs and no ads.">
+<link rel="canonical" href="https://kavirostudio.com/games/">
+<meta property="og:title" content="Kaviro Games — 85 small browser games">
+<meta property="og:description" content="A cabinet of playable miniatures by Kaviro Studio. Pick one and play in ten seconds.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://kavirostudio.com/games/">
+<meta property="og:image" content="https://kavirostudio.com/assets/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://kavirostudio.com/assets/og-image.jpg">
+<link rel="icon" type="image/png" href="https://kavirostudio.com/assets/favicon.png">
+<link rel="stylesheet" href="catalog.css">
+</head>
+<body>
+<a class="skip" href="#games">Skip to games</a>
+<header class="topbar">
+  <a class="brand" href="https://kavirostudio.com/" aria-label="Back to Kaviro Studio">
+    <span class="brand-mark" aria-hidden="true">KS</span>
+    <span>KAVIRO STUDIO</span>
+  </a>
+  <a class="back" href="https://kavirostudio.com/">← Studio site</a>
+</header>
+
+<main class="wrap">
+  <section class="hero" aria-labelledby="page-title">
+    <p class="kicker">The arcade</p>
+    <h1 id="page-title"><span id="game-count">85</span> small games.<br><em>One rule: fun in ten seconds.</em></h1>
+    <p class="lede">Arcade, logic, board games, cards, words and tactile miniatures in bronze, emerald, platinum and gold. No installs, no ads — pick one and press play.</p>
+    <div class="hero-actions">
+      <button class="button primary" id="surprise" type="button">Surprise me</button>
+      <a class="button ghost" href="#games">Browse all games</a>
+    </div>
+  </section>
+
+  <section id="featured-section" aria-labelledby="featured-title">
+    <div class="section-head">
+      <div>
+        <p class="kicker">Start here</p>
+        <h2 id="featured-title">Featured games</h2>
+      </div>
+      <p>Six strong first plays, chosen for variety — not popularity statistics.</p>
+    </div>
+    <div class="featured-grid" id="featured-grid"></div>
+  </section>
+
+  <section id="games" aria-labelledby="all-title">
+    <div class="section-head">
+      <div>
+        <p class="kicker">Full cabinet</p>
+        <h2 id="all-title">All games</h2>
+      </div>
+      <p id="result-count" role="status" aria-live="polite"></p>
+    </div>
+
+    <div class="controls" aria-label="Catalog controls">
+      <label class="search">
+        <span>Search games</span>
+        <input id="search" type="search" placeholder="Try “poker”, “knight” or “words”" autocomplete="off">
+      </label>
+      <div class="chips" id="category-chips" aria-label="Filter by category"></div>
+      <button class="chip favourite-toggle" id="favourites-toggle" type="button" aria-pressed="false">★ Favourites</button>
+    </div>
+
+    <div class="grid" id="game-grid"></div>
+    <div class="empty" id="empty" hidden>
+      <h3>No games match that search.</h3>
+      <p>Try a shorter word, another category, or clear the favourites filter.</p>
+      <button class="button primary" id="reset" type="button">Show all games</button>
+    </div>
+  </section>
+
+  <footer>
+    <p>Built by <a href="https://kavirostudio.com/">Kaviro Studio</a> with AI assistance. Cover artwork is illustrative; every card opens the real game.</p>
+    <p>Favourites are saved only in this browser.</p>
+  </footer>
+</main>
+
+<script src="games-manifest.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

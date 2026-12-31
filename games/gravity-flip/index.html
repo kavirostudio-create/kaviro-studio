@@ -1,0 +1,84 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gravity Flip — Kaviro Games</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#0b0e1a;color:#eef2ff;text-align:center}
+main{max-width:720px;margin:0 auto;padding:16px}h1{margin:4px 0;font-size:30px}.sub{opacity:.87;margin:0 0 10px}
+.bar{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px 0}
+.pill{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:6px 14px;font-weight:600}
+button{background:linear-gradient(135deg,#e8ecf5,#9aa7c2);border:0;border-radius:999px;padding:9px 20px;font-weight:800;cursor:pointer}
+canvas{border-radius:18px;box-shadow:0 14px 44px rgba(0,0,0,.6);max-width:100%;touch-action:none;cursor:pointer}
+a{color:#9be7ff}.hint{opacity:.85;font-size:14px}
+</style></head><body><main>
+<div>◆ KAVIRO STUDIO</div><h1>Gravity Flip</h1>
+<p class="sub">One tap flips gravity. Ride floor and ceiling, dodge the platinum spikes, grab the coins.</p>
+<div class="bar"><span class="pill">Score <span id="score">0</span></span>
+<span class="pill">Best <span id="best">0</span></span><span class="pill">🪙 <span id="coins">0</span></span>
+<button id="restart">↻ Run again</button></div>
+<canvas id="cv" width="680" height="360"></canvas>
+<p class="hint">Space / click / tap = flip gravity. It gets faster. You knew that.</p>
+<p><a href="../">← All Kaviro games</a></p></main>
+<script src="logic.js"></script><script>
+'use strict';var L=window.GravityFlip,cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+var W=cv.width,H=cv.height,p,obstacles,coinList,distance,coins,playing,lastTs,nextSpawn;
+var best=+localStorage.getItem('gravity-flip-best')||0;
+document.getElementById('best').textContent=best;
+function reset(){p={x:110,y:H-24,vy:0,g:1,r:17,grounded:true};
+ obstacles=[];coinList=[];distance=0;coins=0;playing=true;lastTs=0;nextSpawn=420;hud();requestAnimationFrame(frame)}
+function hud(){document.getElementById('score').textContent=L.scoreFor(distance,coins);
+ document.getElementById('coins').textContent=coins}
+function spawn(){var speed=L.speedAt(distance),top=Math.random()<.5,h=54+Math.random()*66;
+ obstacles.push({x:W+40,y:top?0:H-h,w:34,h:h,top:top});
+ if(Math.random()<.75)coinList.push({x:W+130,y:top?H-46:46,r:13,taken:false});
+ nextSpawn=L.spawnGap(Math.random,speed)}
+function draw(msg){var g=ctx.createLinearGradient(0,0,0,H);
+ g.addColorStop(0,'#141a33');g.addColorStop(.5,'#1d2750');g.addColorStop(1,'#10162c');
+ ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+ ctx.fillStyle='rgba(255,255,255,.5)';
+ for(var i=0;i<40;i++){var sx=((i*173-distance*.3)%W+W)%W;ctx.fillRect(sx,(i*97)%H,2,2)}
+ ctx.fillStyle='#c7d0e6';ctx.fillRect(0,0,W,10);ctx.fillRect(0,H-10,W,10);
+ obstacles.forEach(function(o){var og=ctx.createLinearGradient(o.x,o.y,o.x+o.w,o.y+o.h);
+  og.addColorStop(0,'#f4f7ff');og.addColorStop(.5,'#aebbd6');og.addColorStop(1,'#6f7d9e');
+  ctx.fillStyle=og;ctx.beginPath();
+  if(o.top){ctx.moveTo(o.x,0);ctx.lineTo(o.x+o.w,0);ctx.lineTo(o.x+o.w/2,o.h)}
+  else{ctx.moveTo(o.x,H);ctx.lineTo(o.x+o.w,H);ctx.lineTo(o.x+o.w/2,H-o.h)}
+  ctx.closePath();ctx.fill()});
+ coinList.forEach(function(c){if(c.taken)return;
+  var cg=ctx.createRadialGradient(c.x-4,c.y-4,2,c.x,c.y,c.r);
+  cg.addColorStop(0,'#fff3b0');cg.addColorStop(1,'#e0a81c');ctx.fillStyle=cg;
+  ctx.beginPath();ctx.arc(c.x,c.y,c.r,0,7);ctx.fill();
+  ctx.fillStyle='#8a6408';ctx.font='bold 13px system-ui';ctx.textAlign='center';
+  ctx.fillText('K',c.x,c.y+4.5)});
+ var pg=ctx.createRadialGradient(p.x-6,p.y-7,3,p.x,p.y,p.r);
+ pg.addColorStop(0,'#ffffff');pg.addColorStop(.45,'#ffd94d');pg.addColorStop(1,'#d98a16');
+ ctx.fillStyle=pg;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,7);ctx.fill();
+ ctx.fillStyle='#3a2a05';ctx.beginPath();
+ ctx.arc(p.x+6,p.y+(p.g>0?-3:3),3,0,7);ctx.fill();
+ if(msg){ctx.fillStyle='rgba(5,8,20,.68)';ctx.fillRect(0,0,W,H);
+  ctx.fillStyle='#fff';ctx.font='bold 34px system-ui';ctx.textAlign='center';
+  ctx.fillText(msg,W/2,H/2-8);ctx.font='18px system-ui';
+  ctx.fillText('Score '+L.scoreFor(distance,coins)+' · tap to run again',W/2,H/2+30)}}
+function frame(ts){if(!playing)return;
+ var dt=lastTs?Math.min(.033,(ts-lastTs)/1000):0;lastTs=ts;
+ var speed=L.speedAt(distance);distance+=speed*dt;nextSpawn-=speed*dt;
+ if(nextSpawn<=0)spawn();
+ p=L.stepPlayer(p,dt,H-10+17-17);p.y=Math.max(10+p.r,Math.min(H-10-p.r,p.y));
+ obstacles.forEach(function(o){o.x-=speed*dt});
+ coinList.forEach(function(c){c.x-=speed*dt;
+  if(!c.taken&&Math.hypot(c.x-p.x,c.y-p.y)<p.r+c.r){c.taken=true;coins++}});
+ obstacles=obstacles.filter(function(o){return o.x>-60});
+ coinList=coinList.filter(function(c){return c.x>-40&&!c.taken});
+ var dead=obstacles.some(function(o){return L.rectHit(p.x,p.y,p.r,
+  {x:o.x+7,y:o.top?0:H-o.h+14,w:o.w-14,h:o.h-14})});
+ hud();
+ if(dead){playing=false;var s=L.scoreFor(distance,coins);
+  if(s>best){best=s;localStorage.setItem('gravity-flip-best',best);
+   document.getElementById('best').textContent=best}
+  draw('💥 Gravity wins this round');return}
+ draw();requestAnimationFrame(frame)}
+function tap(){if(!playing){reset();return}p=L.flip(p)}
+cv.addEventListener('pointerdown',function(e){e.preventDefault();tap()});
+document.addEventListener('keydown',function(e){
+ if(e.code==='Space'||e.key==='ArrowUp'){e.preventDefault();tap()}});
+document.getElementById('restart').onclick=reset;reset();
+</script></body></html>

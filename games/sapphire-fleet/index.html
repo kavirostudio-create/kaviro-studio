@@ -1,0 +1,43 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sapphire Fleet — Kaviro Games</title><link rel="stylesheet" href="../style.css"><style>
+body{background:radial-gradient(900px 600px at 50% -10%,#123a6b,#050d1d);color:#eaf2ff}
+.sub,.hud{color:#a9c6ee}.hud b{color:#fff}.back{color:#7fb2f0}
+.card{background:linear-gradient(180deg,#0d2a52,#081a36);border-color:#2a5a9e;box-shadow:0 30px 60px rgba(0,0,0,.6)}
+#grid{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;max-width:460px;margin:10px auto}
+.cell{aspect-ratio:1;border:1px solid #2a5a9e;border-radius:10px;cursor:pointer;padding:0;font-size:clamp(16px,4.5vw,24px);
+ background:radial-gradient(circle at 35% 30%,#2f6db8,#123a6b 70%);box-shadow:inset 0 2px 6px rgba(255,255,255,.25),0 4px 8px rgba(0,0,0,.4)}
+.cell.miss{background:radial-gradient(circle at 50% 50%,#bcd6f7 0 18%,#1d4a82 45%,#0d2a52);cursor:default}
+.cell.hit{background:radial-gradient(circle at 50% 45%,#ffd166,#e4572e 60%,#7a1f0d);cursor:default}
+.cell.sunk{background:radial-gradient(circle at 50% 40%,#8a8f98,#3a3f47 65%,#14171c);cursor:default}
+button.main{background:linear-gradient(180deg,#ffd98a,#c9972e);color:#2c1e04;border-color:#8a6414;font-weight:700}
+</style></head><body><main class="wrap">
+<a class="back" href="../">← All games</a><h1>Sapphire Fleet</h1>
+<p class="sub">Four hidden ships on a sapphire sea — lengths 4, 3, 3 and 2. Tap a square to fire. Sink the whole fleet with as few misses as you can.</p>
+<div class="card"><div id="grid"></div>
+<div class="hud"><span>Hits <b id="hits">0</b>/12</span><span>Misses <b id="misses">0</b></span>
+<span>Score <b id="score">0</b></span><span id="msg">Fire when ready, captain.</span></div>
+<button id="start" class="main">New fleet</button></div></main>
+<script src="logic.js"></script><script>
+const L=FleetLogic,$=id=>document.getElementById(id);
+let s=L.make();
+function render(){
+ $('grid').innerHTML='';
+ for(let y=0;y<8;y++)for(let x=0;x<8;x++){
+  const b=document.createElement('button');b.className='cell';
+  const key=x+','+y;
+  if(s.shots.has(key)){
+   const ship=s.ships.find(sh=>sh.cells.some(c=>c[0]===x&&c[1]===y));
+   if(!ship){b.classList.add('miss');b.textContent='·';}
+   else if(ship.sunk){b.classList.add('sunk');b.textContent='✕';}
+   else{b.classList.add('hit');b.textContent='✕';}}
+  b.onclick=()=>{const r=L.shoot(s,x,y);if(!r)return;
+   $('msg').textContent=r.result==='miss'?'Splash. Miss.':
+    r.result==='hit'?'Hit! Keep firing.':
+    r.won?L.rating(s):'Sunk! A ship of '+r.length+' goes down.';
+   render();};
+  $('grid').appendChild(b);}
+ $('hits').textContent=s.hits;$('misses').textContent=s.misses;
+ $('score').textContent=L.score(s);}
+$('start').onclick=()=>{s=L.make();$('msg').textContent='Fire when ready, captain.';render();};
+render();
+</script></body></html>

@@ -1,0 +1,48 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Auction Night — Kaviro Games</title><style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#241016;color:#fff7ed;text-align:center}
+main{max-width:760px;margin:0 auto;padding:16px}h1{margin:4px 0;font-size:32px}.sub{opacity:.88;margin:0 0 10px;line-height:1.45}
+.bar{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px 0}
+.pill{background:rgba(127,127,127,.16);border:1px solid rgba(127,127,127,.4);border-radius:999px;padding:6px 14px;font-weight:700}
+button{background:#b45309;color:#fff;border:0;border-radius:999px;padding:9px 18px;font-weight:800;cursor:pointer;font:inherit}
+button.ghost{background:transparent;color:#fff7ed;border:1px solid #fff7ed}button:active{transform:translateY(1px)}
+canvas{border-radius:18px;box-shadow:0 14px 44px rgba(0,0,0,.35);max-width:100%;touch-action:none}
+a{color:#b45309}.hint{opacity:.85;font-size:14px;line-height:1.5}#msg{font-weight:800;min-height:24px}
+</style></head><body><main><div>◆ KAVIRO STUDIO</div><h1>Auction Night</h1><p class="sub">Eight lots, two rival bidders, one budget. The estimate lies — your nerve decides the profit.</p>
+<div class="bar"><span class="pill">Budget €<span id="budget">1000</span></span><span class="pill">Lot <span id="lotno">1</span>/8</span>
+<span class="pill">Best profit €<span id="best">0</span></span><button id="restart">↻ New evening</button></div>
+<div id="card" style="background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.25);border-radius:20px;padding:26px;max-width:520px;margin:8px auto"></div>
+<div class="bar"><button id="bid10">Bid +€10</button><button id="bid50">Bid +€50</button><button class="ghost" id="pass">Pass</button></div><div id="msg"></div><p class="hint" id="hint"></p><p><a href="../">← All Kaviro games</a></p></main>
+<script src="logic.js"></script><script>'use strict';var L=window.AuctionNight,budget,lotIdx,order,lot,value,est,price,leader,rivals,busy,over;
+var best=+localStorage.getItem('auction-night-best')||0;document.getElementById('best').textContent=best;
+document.getElementById('hint').textContent='Win a lot below its true resale value to profit. Rivals have their own ceilings — push them, but know when to walk away.';
+function reset(){budget=1000;lotIdx=0;over=false;
+ order=L.LOTS.slice().sort(function(){return Math.random()-.5}).slice(0,8);nextLot()}
+function nextLot(){if(lotIdx>=8){over=true;var profit=budget-1000;
+  if(profit>best){best=profit;localStorage.setItem('auction-night-best',best);document.getElementById('best').textContent=best}
+  document.getElementById('card').innerHTML='<div style="font-size:44px">🏛</div><h2>Evening over</h2><p>Final budget €'+budget+' — profit €'+profit+'</p>';
+  document.getElementById('msg').textContent=profit>0?'A profitable eye. The house applauds.':'The house thanks you for your generosity.';hud();return}
+ lot=order[lotIdx];value=L.trueValue(lot,Math.random);est=L.estimate(lot,Math.random);
+ price=20;leader='house';busy=false;
+ rivals=[Math.round(value*(0.55+Math.random()*0.55)),Math.round(value*(0.55+Math.random()*0.55))];
+ draw('Bidding opens at €20.');hud()}
+function hud(){document.getElementById('budget').textContent=budget;
+ document.getElementById('lotno').textContent=Math.min(8,lotIdx+1)}
+function draw(msg){document.getElementById('card').innerHTML='<div style="font-size:58px">'+lot.icon+'</div><h2 style="margin:6px">'+lot.name+'</h2>'+
+ '<p>Catalogue estimate ≈ <b>€'+est+'</b> (unreliable)</p><p style="font-size:22px">Current bid <b>€'+price+'</b> — '+
+ (leader==='you'?'you lead':leader==='house'?'no bids yet':'a rival leads')+'</p>';
+ document.getElementById('msg').textContent=msg||'';hud()}
+function settle(won){if(won){budget-=price;var p=L.profitFor(price,value);
+  draw('🔨 Sold to you for €'+price+'. True resale value €'+value+' → '+(p>=0?'profit €'+p:'loss €'+(-p))+'.')}
+ else draw('Sold to a rival for €'+price+'. True value was €'+value+'.');
+ busy=true;lotIdx++;setTimeout(nextLot,1900)}
+function rivalTurn(){var alive=rivals.filter(function(v){return L.aiWants(price,v)});
+ if(!alive.length){settle(leader==='you');return}
+ price=L.aiRaise(price,Math.random);leader='rival';draw('A rival raises to €'+price+'. Your move.');busy=false}
+function bid(n){if(over||busy)return;if(price+n>budget){draw('That exceeds your budget.');return}
+ price+=n;leader='you';busy=true;draw('You bid €'+price+'…');setTimeout(rivalTurn,650)}
+document.getElementById('bid10').onclick=function(){bid(10)};
+document.getElementById('bid50').onclick=function(){bid(50)};
+document.getElementById('pass').onclick=function(){if(over||busy)return;busy=true;
+ if(leader==='you'){settle(true)}else{price=L.aiRaise(price,Math.random);settle(false)}};
+document.getElementById('restart').onclick=reset;reset();</script></body></html>

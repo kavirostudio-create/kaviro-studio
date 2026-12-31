@@ -1,0 +1,79 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Golden Roulette — Kaviro Games</title><link rel="stylesheet" href="../style.css"><style>
+body{background:radial-gradient(900px 600px at 50% -10%,#123524,#04120a);color:#eafff2}
+.sub,.hud{color:#a9cbb4}.hud b{color:#fff}.back{color:#e8c468}
+.card{background:linear-gradient(180deg,#0e2c1c,#071a10);border-color:#2e5a42;box-shadow:0 30px 60px rgba(0,0,0,.6)}
+canvas{background:radial-gradient(circle at 50% 42%,#17573a,#0a2c1c 72%);box-shadow:inset 0 0 60px rgba(0,0,0,.55)}
+.bets{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.bets button{font-weight:700}
+button{background:linear-gradient(180deg,#e8c468,#a97f2c);color:#241a05;border-color:#6e5316;font-weight:700}
+button.ghost{background:transparent;color:#e8c468;border-color:#a97f2c}
+button.red{background:linear-gradient(180deg,#c62f3b,#7d1420);color:#fff;border-color:#4d0a12}
+button.black{background:linear-gradient(180deg,#3a3a42,#101014);color:#fff;border-color:#000}
+button.sel{outline:3px solid #fff;outline-offset:2px}
+</style></head><body><main class="wrap">
+<a class="back" href="../">← All games</a><h1>Golden Roulette</h1>
+<p class="sub">A European wheel in gold, crimson and onyx — free chips only, no real money. Even-money bets pay 1:1, dozens pay 2:1, and the green zero beats them all.</p>
+<div class="card"><canvas id="cv" width="640" height="440"></canvas>
+<div class="hud"><span>Chips <b id="chips">500</b></span><span>Stake <b id="stake">25</b></span>
+<span>Last <b id="last">—</b></span><span id="msg">Place your bet.</span></div>
+<div class="bets" id="bets"></div>
+<div style="display:flex;gap:10px;flex-wrap:wrap">
+<button id="minus" class="ghost">Stake −25</button><button id="plus" class="ghost">Stake +25</button>
+<button id="spin">Spin the wheel</button><button id="restart" class="ghost">Reset chips</button></div>
+</div></main>
+<script src="logic.js"></script><script>
+const L=RouletteLogic,$=id=>document.getElementById(id),cv=$('cv'),ctx=cv.getContext('2d');
+const BETS=[['red','Red','red'],['black','Black','black'],['even','Even',''],
+ ['odd','Odd',''],['d1','1–12',''],['d2','13–24',''],['d3','25–36',''],['zero','Zero 35:1','']];
+let chips=500,stake=25,bet='red',angle=0,ballA=-Math.PI/2,spinning=false,lastNum=null;
+$('bets').innerHTML=BETS.map(b=>'<button data-bet="'+b[0]+'" class="'+b[2]+'">'+b[1]+'</button>').join('');
+document.querySelectorAll('[data-bet]').forEach(b=>b.onclick=()=>{bet=b.dataset.bet;render()});
+function draw(){ctx.clearRect(0,0,640,440);const cx=320,cy=220,R=196;
+ const rim=ctx.createRadialGradient(cx-60,cy-70,40,cx,cy,R+16);
+ rim.addColorStop(0,'#ffe9a8');rim.addColorStop(.55,'#c39a3a');rim.addColorStop(1,'#6e5316');
+ ctx.fillStyle=rim;ctx.beginPath();ctx.arc(cx,cy,R+14,0,7);ctx.fill();
+ ctx.fillStyle='#1a1206';ctx.beginPath();ctx.arc(cx,cy,R+2,0,7);ctx.fill();
+ const step=Math.PI*2/37;
+ L.WHEEL.forEach((n,i)=>{const a=angle+i*step;
+  ctx.fillStyle=n===0?'#0e7a3d':L.color(n)==='red'?'#a31e2b':'#17171c';
+  ctx.beginPath();ctx.moveTo(cx,cy);ctx.arc(cx,cy,R,a,a+step);ctx.closePath();ctx.fill();
+  ctx.save();ctx.translate(cx+Math.cos(a+step/2)*(R-26),cy+Math.sin(a+step/2)*(R-26));
+  ctx.rotate(a+step/2+Math.PI/2);ctx.fillStyle='#fff';ctx.font='bold 15px system-ui';
+  ctx.textAlign='center';ctx.fillText(n,0,5);ctx.restore()});
+ const hub=ctx.createRadialGradient(cx-24,cy-28,6,cx,cy,86);
+ hub.addColorStop(0,'#fff3cf');hub.addColorStop(.5,'#d9b45c');hub.addColorStop(1,'#7a5a12');
+ ctx.fillStyle=hub;ctx.beginPath();ctx.arc(cx,cy,82,0,7);ctx.fill();
+ ctx.fillStyle='#4d3808';ctx.font='bold 30px Georgia,serif';ctx.textAlign='center';
+ ctx.fillText('KS',cx,cy+2);ctx.font='13px Georgia,serif';ctx.fillText('KAVIRO',cx,cy+24);
+ const bx=cx+Math.cos(ballA)*(R-52),by=cy+Math.sin(ballA)*(R-52);
+ const bg=ctx.createRadialGradient(bx-4,by-5,1,bx,by,13);
+ bg.addColorStop(0,'#ffffff');bg.addColorStop(1,'#9aa3ad');
+ ctx.fillStyle=bg;ctx.beginPath();ctx.arc(bx,by,11,0,7);ctx.fill()}
+function render(){$('chips').textContent=chips;$('stake').textContent=stake;
+ $('last').textContent=lastNum==null?'—':lastNum+' '+L.color(lastNum);
+ document.querySelectorAll('[data-bet]').forEach(b=>
+  b.classList.toggle('sel',b.dataset.bet===bet));
+ $('spin').disabled=spinning||chips<stake;draw()}
+$('plus').onclick=()=>{stake=Math.min(200,stake+25);render()};
+$('minus').onclick=()=>{stake=Math.max(25,stake-25);render()};
+$('restart').onclick=()=>{chips=500;lastNum=null;$('msg').textContent='Fresh chips. Place your bet.';render()};
+$('spin').onclick=()=>{if(spinning||chips<stake)return;spinning=true;
+ const res=L.spin(),step=Math.PI*2/37;
+ const targetAngle=-Math.PI/2-(res.index*step)-step/2;
+ const startA=angle,startB=ballA,t0=performance.now(),dur=2600;
+ const turns=Math.PI*2*4;
+ const endA=targetAngle+Math.ceil((startA+turns-targetAngle)/(Math.PI*2))*Math.PI*2;
+ $('msg').textContent='No more bets…';
+ (function anim(ts){const k=Math.min(1,(ts-t0)/dur),e=1-Math.pow(1-k,3);
+   angle=startA+(endA-startA)*e;
+   ballA=startB-Math.PI*2*3*e;
+   if(k<1){draw();requestAnimationFrame(anim);return}
+   angle=endA;ballA=-Math.PI/2;spinning=false;lastNum=res.number;
+   const out=L.settle(chips,bet,stake,res);chips=out.chips;
+   $('msg').textContent=res.number+' '+res.color+' — '+
+    (out.profit>0?'you win '+out.profit+' chips!':out.profit===0?'stake back.':'house takes '+stake+'.')+
+    (chips<25?' Out of chips — reset to play on.':'');
+   render()})(t0)};
+render();
+</script></body></html>

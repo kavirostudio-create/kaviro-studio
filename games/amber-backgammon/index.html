@@ -1,0 +1,37 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Amber Backgammon — Kaviro Games</title><link rel="stylesheet" href="../style.css"><style>
+body{background:radial-gradient(900px 600px at 50% -10%,#6b3a16,#241105);color:#fff3df}.sub,.hud{color:#e6c99a}.hud b{color:#fff}.back{color:#ffd166}
+.card{background:linear-gradient(180deg,#4a2a12,#2e1908);border-color:#9a6a2e;box-shadow:0 30px 60px rgba(0,0,0,.6)}
+#board{display:grid;grid-template-columns:repeat(9,1fr);gap:5px;margin:14px 0}
+.pt{min-height:76px;border-radius:8px 8px 18px 18px;padding:5px 2px;text-align:center;font-size:12px;color:#ffe9bd;
+background:linear-gradient(180deg,#c98b3d,#7a4a1c);box-shadow:inset 0 2px 5px rgba(255,255,255,.35)}
+.pt:nth-child(even){background:linear-gradient(180deg,#8a4b24,#4a260d)}
+.chk{display:inline-flex;width:26px;height:26px;border-radius:50%;align-items:center;justify-content:center;margin:1px;font-weight:800;
+box-shadow:0 4px 7px rgba(0,0,0,.5),inset 0 2px 4px rgba(255,255,255,.7)}
+.you{background:radial-gradient(circle at 32% 28%,#fff0b8,#e8a91c 55%,#8a5a05);color:#3a2403}
+.house{background:radial-gradient(circle at 32% 28%,#8b93a3,#252a33 60%,#07090c);color:#fff}
+button.main{background:linear-gradient(180deg,#ffe9a8,#c9972e);color:#2c1e04;border-color:#8a6414;font-weight:700}
+.mv{margin:4px;background:#fff3df;color:#3a2403;border-color:#c9972e}
+</style></head><body><main class="wrap"><a class="back" href="../">← All games</a><h1>Amber Backgammon</h1>
+<p class="sub">A swift race backgammon. Roll, move an amber checker, hit a lone black checker to send it back. First to bring all four home wins.</p>
+<div class="card"><div id="board"></div><div class="hud"><span>Die <b id="die">–</b></span><span>Home: you <b id="hy">0</b> · house <b id="hh">0</b></span><span id="msg"></span></div>
+<div id="moves"></div><button id="roll" class="main">Roll die</button> <button id="again" class="main" style="display:none">Play again</button></div></main>
+<script src="logic.js"></script><script>
+const L=BackgammonLogic,$=id=>document.getElementById(id);let s=L.make();
+function render(){$('board').innerHTML='';
+for(let p=0;p<18;p++){const d=document.createElement('div');d.className='pt';d.innerHTML='<div>'+(p+1)+'</div>';
+s.you.forEach(v=>{if(v===p)d.innerHTML+='<span class="chk you">●</span>';});
+s.house.forEach(v=>{if(v===p)d.innerHTML+='<span class="chk house">●</span>';});$('board').appendChild(d);}
+$('die').textContent=s.dice||'–';
+$('hy').textContent=s.you.filter(p=>p>=18).length;$('hh').textContent=s.house.filter(p=>p>=18).length;
+$('msg').textContent=L.rating(s);$('again').style.display=s.over?'':'none';
+$('roll').style.display=(!s.over&&s.turn==='you'&&!s.dice)?'':'none';
+$('moves').innerHTML='';
+if(s.turn==='you'&&s.dice)L.moves(s,'you').forEach(m=>{const b=document.createElement('button');b.className='mv';
+b.textContent='Checker '+(m.i+1)+': '+(m.from+1)+' → '+(m.to>=18?'HOME':m.to+1)+(m.hit?' (hit!)':'');
+b.onclick=()=>{L.apply(s,'you',m);render();if(!s.over)setTimeout(()=>{L.aiTurn(s);render();},650);};
+$('moves').appendChild(b);});}
+$('roll').onclick=()=>{L.roll(s);if(!L.moves(s,'you').length){s.dice=null;s.turn='house';render();
+setTimeout(()=>{L.aiTurn(s);render();},650);}else render();};
+$('again').onclick=()=>{s=L.make();render();};render();
+</script></body></html>

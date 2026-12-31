@@ -1,0 +1,45 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Crystal Pegs — Kaviro Games</title><link rel="stylesheet" href="../style.css"><style>
+body{background:radial-gradient(900px 600px at 50% -10%,#2a1e4d,#0c0819);color:#efeaff}
+.sub,.hud{color:#bdb0e6}.hud b{color:#fff}.back{color:#c4a6ff}
+.card{background:linear-gradient(180deg,#1d1538,#110b26);border-color:#453578;box-shadow:0 30px 60px rgba(0,0,0,.6)}
+#board{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;max-width:460px;margin:8px auto}
+.cell{aspect-ratio:1;border-radius:50%;border:none;padding:0;position:relative}
+.cell.void{background:transparent;box-shadow:none;cursor:default}
+.cell.hole{background:radial-gradient(circle at 50% 42%,#0a0618,#241a47 72%);
+ box-shadow:inset 0 4px 10px rgba(0,0,0,.8),0 1px 0 rgba(196,166,255,.25)}
+.cell.peg{background:radial-gradient(circle at 34% 28%,#ffffff,#d9c8ff 30%,#8b5cf6 62%,#4c1d95);
+ box-shadow:0 7px 14px rgba(0,0,0,.55),inset 0 -6px 10px rgba(46,16,101,.65),0 0 14px rgba(167,139,250,.35)}
+.cell.sel{outline:3px solid #f0d48a;outline-offset:2px}
+.cell.target{background:radial-gradient(circle at 50% 42%,#3a2a12,#6b4d16 75%);
+ box-shadow:inset 0 0 0 3px #e8c468,0 0 16px rgba(232,196,104,.5)}
+button.main{background:linear-gradient(180deg,#c4a6ff,#7c4dff);color:#160b33;border-color:#4c1d95;font-weight:700}
+</style></head><body><main class="wrap">
+<a class="back" href="../">← All games</a><h1>Crystal Pegs</h1>
+<p class="sub">Peg solitaire in amethyst and gold. Jump a crystal over its neighbour into an empty socket — the jumped crystal vanishes. Finish with as few as you can; one is perfection.</p>
+<div class="card"><div id="board"></div>
+<div class="hud"><span>Crystals left <b id="left">32</b></span><span>Jumps <b id="jumps">0</b></span>
+<span>Best <b id="best">—</b></span><span id="msg">Tap a crystal that can jump.</span></div>
+<button id="restart" class="main">New board</button></div></main>
+<script src="logic.js"></script><script>
+const L=PegLogic,$=id=>document.getElementById(id);
+let b,sel=null,jumps=0,best=+localStorage.getItem('pegs-best')||0;
+function render(){const targets=sel?L.movesFrom(b,sel[0],sel[1]):[];
+ $('board').innerHTML=b.map((row,r)=>row.map((v,c)=>{
+  const isT=targets.some(m=>m.to[0]===r&&m.to[1]===c);
+  const cls=v===-1?'void':isT?'hole target':v===1?'peg':'hole';
+  return '<button class="cell '+cls+(sel&&sel[0]===r&&sel[1]===c?' sel':'')+
+   '" data-r="'+r+'" data-c="'+c+'" aria-label="cell"></button>'}).join('')).join('');
+ document.querySelectorAll('.cell').forEach(el=>el.onclick=()=>tap(+el.dataset.r,+el.dataset.c));
+ $('left').textContent=L.remaining(b);$('jumps').textContent=jumps;
+ $('best').textContent=best||'—';
+ if(L.over(b)){$('msg').textContent=L.rating(b);
+  if(!best||L.remaining(b)<best){best=L.remaining(b);localStorage.setItem('pegs-best',best);
+   $('best').textContent=best}}}
+function tap(r,c){if(L.over(b))return;
+ if(sel){const m=L.movesFrom(b,sel[0],sel[1]).find(m=>m.to[0]===r&&m.to[1]===c);
+  if(m){b=L.apply(b,m);jumps++;sel=null;$('msg').textContent='';render();return}}
+ sel=(b[r][c]===1&&L.movesFrom(b,r,c).length)?[r,c]:null;render()}
+function reset(){b=L.make();sel=null;jumps=0;$('msg').textContent='Tap a crystal that can jump.';render()}
+$('restart').onclick=reset;reset();
+</script></body></html>

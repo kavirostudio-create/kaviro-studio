@@ -1,0 +1,28 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Opal Nonogram — Kaviro Games</title><link rel="stylesheet" href="../style.css"><style>
+body{background:radial-gradient(900px 600px at 50% -10%,#d9f2ec,#f7f1df);color:#173b35}.sub,.hud{color:#52706a}.back{color:#8a6414}
+.card{background:linear-gradient(180deg,#fffdf4,#f3ead2);border-color:#d8c690;box-shadow:0 30px 60px rgba(90,70,20,.25)}
+#wrap{display:grid;grid-template-columns:auto auto;justify-content:center;gap:6px;margin:12px auto}
+#cols{display:grid;grid-template-columns:repeat(5,52px);gap:4px;text-align:center;font-weight:700;color:#8a6414}
+#rows{display:grid;grid-template-rows:repeat(5,52px);gap:4px;text-align:right;font-weight:700;color:#8a6414;align-items:center}
+#board{display:grid;grid-template-columns:repeat(5,52px);gap:4px}
+.cell{height:52px;border-radius:10px;border:1px solid #cbbd8f;background:linear-gradient(145deg,#fff,#e9e2cb);box-shadow:inset 0 2px 4px #fff,0 3px 6px rgba(0,0,0,.12);padding:0}
+.cell.on{background:radial-gradient(circle at 32% 28%,#bff3e4,#2ea88f 45%,#14594c);border-color:#14594c}
+button.main{background:linear-gradient(180deg,#ffe9a8,#c9972e);color:#2c1e04;border-color:#8a6414;font-weight:700}
+@media(max-width:480px){#cols,#board{grid-template-columns:repeat(5,44px)}#rows{grid-template-rows:repeat(5,44px)}.cell{height:44px}}
+</style></head><body><main class="wrap"><a class="back" href="../">← All games</a><h1>Opal Nonogram</h1>
+<p class="sub">Paint the opal tiles. Numbers tell how many filled tiles run together in each row and column.</p>
+<div class="card"><div id="wrap"><div></div><div id="cols"></div><div id="rows"></div><div id="board"></div></div>
+<div class="hud"><span>Puzzle <b id="num"></b>/3 · <b id="name"></b></span><span>Mistakes <b id="mis">0</b></span><span id="msg"></span></div>
+<button id="next" class="main" style="display:none">Next puzzle</button></div></main>
+<script src="logic.js"></script><script>
+const L=NonogramLogic,$=id=>document.getElementById(id);let s=L.make(0);
+function render(){$('cols').innerHTML=s.colClues.map(c=>'<div>'+c.join('<br>')+'</div>').join('');
+$('rows').innerHTML=s.rowClues.map(c=>'<div>'+c.join(' ')+'</div>').join('');$('board').innerHTML='';
+for(let y=0;y<5;y++)for(let x=0;x<5;x++){const b=document.createElement('button');b.className='cell'+(s.grid[y][x]?' on':'');
+b.setAttribute('aria-label','tile '+(x+1)+' '+(y+1));b.onclick=()=>{L.toggle(s,x,y);
+$('msg').textContent=s.solved?L.rating(s):'';$('next').style.display=s.solved?'':'none';
+$('next').textContent=s.index<2?'Next puzzle':'Play again';render();};$('board').appendChild(b);}
+$('num').textContent=s.index+1;$('name').textContent=s.name;$('mis').textContent=s.mistakes;}
+$('next').onclick=()=>{s=L.make(s.index<2?s.index+1:0);$('msg').textContent='';$('next').style.display='none';render();};
+render();</script></body></html>

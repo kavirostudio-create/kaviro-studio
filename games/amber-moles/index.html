@@ -1,0 +1,46 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Amber Moles — Kaviro Games</title><link rel="stylesheet" href="../style.css"><style>
+body{background:radial-gradient(900px 600px at 50% -10%,#4a5d23,#141c08);color:#f4f8e6}
+.sub,.hud{color:#cfe0a8}.hud b{color:#fff}.back{color:#b8e07a}
+.card{background:linear-gradient(180deg,#2c3d14,#18250a);border-color:#5c7a2e;box-shadow:0 30px 60px rgba(0,0,0,.6)}
+#grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;max-width:440px;margin:10px auto}
+.hole{aspect-ratio:1.15;border:none;border-radius:50%;position:relative;overflow:hidden;
+ background:radial-gradient(ellipse at 50% 62%,#1a1206 0 42%,#4a3312 62%,#6b4d1e 78%,#87a83e 100%);
+ box-shadow:inset 0 10px 18px rgba(0,0,0,.75),0 6px 12px rgba(0,0,0,.4);cursor:pointer;padding:0}
+.mole{position:absolute;left:50%;bottom:6%;transform:translate(-50%,115%);transition:transform .13s;
+ font-size:clamp(40px,11vw,62px);line-height:1;filter:drop-shadow(0 6px 6px rgba(0,0,0,.5))}
+.hole.up .mole{transform:translate(-50%,0)}
+.hole.golden{background:radial-gradient(ellipse at 50% 62%,#2a1c04 0 42%,#8a6414 62%,#c99a2e 78%,#a8c85a 100%)}
+.hole.bonked{outline:3px solid #ffd166;outline-offset:-3px}
+button.main{background:linear-gradient(180deg,#cde88f,#7aa832);color:#1c2c08;border-color:#5c7a2e;font-weight:700}
+</style></head><body><main class="wrap">
+<a class="back" href="../">← All games</a><h1>Amber Moles</h1>
+<p class="sub">Forty-five seconds, nine burrows, one mallet. Bonk the moles for 10 — the rare golden mole pays 50. They get faster as the clock runs down.</p>
+<div class="card"><div id="grid"></div>
+<div class="hud"><span>Score <b id="score">0</b></span><span>Time <b id="time">45</b>s</span>
+<span>Hits <b id="hits">0</b></span><span id="msg">Press Start!</span></div>
+<button id="start" class="main">Start</button></div></main>
+<script src="logic.js"></script><script>
+const L=MolesLogic,$=id=>document.getElementById(id);
+let s=L.make(),running=false,last=null,bonked=-1;
+$('grid').innerHTML=Array.from({length:9},(_,i)=>
+ '<button class="hole" data-i="'+i+'"><span class="mole">🦫</span></button>').join('');
+const holes=[...document.querySelectorAll('.hole')];
+holes.forEach(el=>el.onclick=()=>{const i=+el.dataset.i;const pts=L.whack(s,i);
+ if(pts){bonked=i;$('msg').textContent='+'+pts+(pts===50?' Golden mole!':'');render();
+  setTimeout(()=>{bonked=-1;render();},180);}});
+function render(){
+ holes.forEach((el,i)=>{el.className='hole'+(s.active===i?' up':'')+
+  (s.active===i&&s.golden?' golden':'')+(bonked===i?' bonked':'');
+  el.querySelector('.mole').textContent=(s.active===i&&s.golden)?'👑':'🦫';});
+ $('score').textContent=s.score;$('hits').textContent=s.hits;
+ $('time').textContent=Math.ceil(s.timeLeft);}
+function frame(now){if(!running)return;
+ const dt=Math.min(0.05,(now-last)/1000);last=now;L.tick(s,dt);render();
+ if(s.over){running=false;$('msg').textContent=L.rating(s)+' Final: '+s.score;
+  $('start').textContent='Play again';return;}
+ requestAnimationFrame(frame);}
+$('start').onclick=()=>{s=L.make();running=true;last=performance.now();
+ $('msg').textContent='Bonk them!';render();requestAnimationFrame(frame);};
+render();
+</script></body></html>

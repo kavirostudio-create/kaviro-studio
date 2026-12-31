@@ -1,0 +1,32 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Brick Garden — Kaviro Games</title><link rel="stylesheet" href="../style.css"></head><body><main class="wrap">
+<a class="back" href="../">← All games</a><h1>Brick Garden</h1>
+<p class="sub">Move the paddle with mouse or touch. Clear the garden wall, don't drop the ball.</p>
+<div class="card"><canvas id="cv" width="640" height="440"></canvas>
+<div class="hud"><span>Score <b id="s">0</b></span><span>Lives <b id="l">3</b></span><span id="msg">Click to launch</span></div>
+<button id="restart">Restart</button></div></main>
+<script src="logic.js"></script><script>
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+const colors=['#c8a86a','#a8b89a','#b98a6a','#93a7b8','#c4b299'];
+let bricks,ball,paddle,score,lives,playing;
+function reset(){bricks=BrickLogic.makeBricks(5,9).map(b=>({...b,x:30+b.c*65,y:40+b.r*26,w:58,h:20}));
+paddle={x:270,y:405,w:100,h:12};ball={x:320,y:390,vx:170,vy:-260};score=0;lives=3;playing=false;draw()}
+function draw(){ctx.fillStyle='#eef0ea';ctx.fillRect(0,0,640,440);
+bricks.forEach(b=>{if(b.alive){ctx.fillStyle=colors[b.r];ctx.fillRect(b.x,b.y,b.w,b.h)}});
+ctx.fillStyle='#5b6270';ctx.fillRect(paddle.x,paddle.y,paddle.w,paddle.h);
+ctx.fillStyle='#8a6d3b';ctx.beginPath();ctx.arc(ball.x,ball.y,8,0,7);ctx.fill();
+document.getElementById('s').textContent=score;document.getElementById('l').textContent=lives}
+let last=0;function tick(ts){const dt=Math.min(.03,(ts-last)/1000||0);last=ts;
+if(playing){ball=BrickLogic.stepBall(ball,dt);const bw=BrickLogic.bounceWalls(ball,640,440,8);ball=bw;
+const pb=BrickLogic.paddleBounce(ball,paddle,8);if(pb)ball=pb;
+for(const b of bricks)if(BrickLogic.brickHit(ball,b,8)){b.alive=false;score+=10;ball.vy*=-1;break}
+if(bw.lost){lives--;playing=false;ball={x:320,y:390,vx:170,vy:-260};
+document.getElementById('msg').textContent=lives>0?'Click to launch':'Game over — score '+score}
+if(bricks.every(b=>!b.alive)){playing=false;document.getElementById('msg').textContent='Garden cleared! Score '+score}
+draw()}requestAnimationFrame(tick)}
+function move(e){const r=cv.getBoundingClientRect();const x=(e.touches?e.touches[0].clientX:e.clientX)-r.left;
+paddle.x=Math.max(0,Math.min(640-paddle.w,x/r.width*640-paddle.w/2));if(!playing){ball.x=paddle.x+50;draw()}}
+cv.onmousemove=move;cv.ontouchmove=e=>{e.preventDefault();move(e)};
+cv.onclick=()=>{if(lives>0&&bricks.some(b=>b.alive)){playing=true;document.getElementById('msg').textContent=''}};
+document.getElementById('restart').onclick=reset;reset();requestAnimationFrame(tick);
+</script></body></html>

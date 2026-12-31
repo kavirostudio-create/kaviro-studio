@@ -1,0 +1,35 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prism Pour — Kaviro Games</title><style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#171233;color:#f3efff;text-align:center}
+main{max-width:760px;margin:0 auto;padding:16px}h1{margin:4px 0;font-size:32px}.sub{opacity:.88;margin:0 0 10px;line-height:1.45}
+.bar{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px 0}
+.pill{background:rgba(127,127,127,.16);border:1px solid rgba(127,127,127,.4);border-radius:999px;padding:6px 14px;font-weight:700}
+button{background:#7c3aed;color:#fff;border:0;border-radius:999px;padding:9px 18px;font-weight:800;cursor:pointer;font:inherit}
+button.ghost{background:transparent;color:#f3efff;border:1px solid #f3efff}button:active{transform:translateY(1px)}
+canvas{border-radius:18px;box-shadow:0 14px 44px rgba(0,0,0,.35);max-width:100%;touch-action:none}
+a{color:#7c3aed}.hint{opacity:.85;font-size:14px;line-height:1.5}#msg{font-weight:800;min-height:24px}
+</style></head><body><main><div>◆ KAVIRO STUDIO</div><h1>Prism Pour</h1><p class="sub">Sort the coloured liquids until every tube holds one colour. Two empty tubes are your breathing room.</p>
+<div class="bar"><span class="pill">Moves <span id="moves">0</span></span><span class="pill">Best <span id="best">0</span></span>
+<button class="ghost" id="undo">↩ Undo</button><button id="restart">↻ New level</button></div>
+<div id="board" style="display:flex;gap:14px;justify-content:center;flex-wrap:wrap;padding:18px 0"></div><div id="msg"></div><p class="hint" id="hint"></p><p><a href="../">← All Kaviro games</a></p></main>
+<script src="logic.js"></script><script>'use strict';var L=window.PrismPour,COL={ruby:'#e11d48',sapphire:'#2563eb',emerald:'#059669',amber:'#f59e0b'};
+var tubes,sel,moves,moveHistory,start,done;var best=+localStorage.getItem('prism-pour-best')||0;
+document.getElementById('best').textContent=best;
+document.getElementById('hint').textContent='Tap a tube, then tap where to pour. You can only pour onto the same colour or into an empty tube.';
+function reset(){tubes=L.makeLevel(Math.random);sel=-1;moves=0;moveHistory=[];start=Date.now();done=false;draw('')}
+function draw(msg){var b=document.getElementById('board');b.innerHTML='';
+ tubes.forEach(function(t,i){var d=document.createElement('div');
+  d.style.cssText='width:64px;height:196px;border:3px solid '+(i===sel?'#fde68a':'rgba(255,255,255,.55)')+';border-top:0;border-radius:0 0 26px 26px;display:flex;flex-direction:column-reverse;overflow:hidden;cursor:pointer;background:rgba(255,255,255,.06);transform:translateY('+(i===sel?-12:0)+'px);transition:.15s';
+  t.forEach(function(c){var s=document.createElement('div');s.style.cssText='height:48px;background:linear-gradient(180deg,'+COL[c]+'cc,'+COL[c]+');border-top:2px solid rgba(255,255,255,.35)';d.appendChild(s)});
+  d.onclick=function(){tap(i)};b.appendChild(d)});
+ document.getElementById('moves').textContent=moves;document.getElementById('msg').textContent=msg||''}
+function tap(i){if(done){reset();return}if(sel<0){if(tubes[i].length){sel=i;draw('')}return}
+ if(sel===i){sel=-1;draw('');return}var next=L.pour(tubes,sel,i);
+ if(!next){sel=tubes[i].length?i:-1;draw('That pour is not allowed.');return}
+ moveHistory.push(tubes);tubes=next;sel=-1;moves++;
+ if(L.isSolved(tubes)){done=true;var s=L.scoreFor(moves,Math.round((Date.now()-start)/1000));
+  if(s>best){best=s;localStorage.setItem('prism-pour-best',best);document.getElementById('best').textContent=best}
+  draw('✦ Sorted in '+moves+' moves — score '+s+'. Tap anywhere for a new level.')}
+ else draw('')}
+document.getElementById('undo').onclick=function(){if(moveHistory.length&&!done){tubes=moveHistory.pop();moves--;sel=-1;draw('')}};
+document.getElementById('restart').onclick=reset;reset();</script></body></html>

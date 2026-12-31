@@ -1,0 +1,56 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Honeycomb Words — Kaviro Games</title><style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#fff7dd;color:#43300a;text-align:center}
+main{max-width:760px;margin:0 auto;padding:16px}h1{margin:4px 0;font-size:32px}.sub{opacity:.88;margin:0 0 10px;line-height:1.45}
+.bar{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px 0}
+.pill{background:rgba(127,127,127,.16);border:1px solid rgba(127,127,127,.4);border-radius:999px;padding:6px 14px;font-weight:700}
+button{background:#b45309;color:#fff;border:0;border-radius:999px;padding:9px 18px;font-weight:800;cursor:pointer;font:inherit}
+button.ghost{background:transparent;color:#43300a;border:1px solid #43300a}button:active{transform:translateY(1px)}
+canvas{border-radius:18px;box-shadow:0 14px 44px rgba(0,0,0,.35);max-width:100%;touch-action:none}
+a{color:#b45309}.hint{opacity:.85;font-size:14px;line-height:1.5}#msg{font-weight:800;min-height:24px}
+</style></head><body><main><div>◆ KAVIRO STUDIO</div><h1>Honeycomb Words</h1><p class="sub">Seven letters, one golden centre. Every word must use the centre letter — letters may repeat. Find the pangram.</p>
+<div class="bar"><span class="pill">Score <span id="score">0</span></span><span class="pill">Found <span id="found">0</span></span>
+<span class="pill">Time <span id="time">120</span></span><span class="pill">Best <span id="best">0</span></span>
+<button class="ghost" id="newpuzzle">↻ New hive</button></div>
+<div id="current" style="font-size:34px;font-weight:900;letter-spacing:6px;min-height:48px"></div>
+<div id="hive" style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;padding:8px 0"></div>
+<div class="bar"><button class="ghost" id="del">⌫ Delete</button><button class="ghost" id="shuffle">⇄ Shuffle</button><button id="enter">Enter ✓</button></div>
+<div id="msg"></div><p id="foundlist" style="opacity:.8;line-height:1.6"></p><p class="hint" id="hint"></p><p><a href="../">← All Kaviro games</a></p></main>
+<script src="logic.js"></script><script>'use strict';var L=window.HoneycombWords,puzzle,outer,current,found,score,timeLeft,timer,playing,pIdx=0;
+var best=+localStorage.getItem('honeycomb-words-best')||0;document.getElementById('best').textContent=best;
+document.getElementById('hint').textContent='Words need 4+ letters and must include the golden centre letter. Using all seven letters is a pangram: +7 bonus.';
+function draw(){document.getElementById('current').textContent=current||'····';
+ document.getElementById('score').textContent=score;
+ document.getElementById('found').textContent=found.length;
+ document.getElementById('time').textContent=Math.max(0,timeLeft);
+ document.getElementById('foundlist').textContent=found.join(' · ');
+ var hive=document.getElementById('hive');hive.innerHTML='';
+ outer.slice(0,3).concat([puzzle.center]).concat(outer.slice(3)).forEach(function(c){
+  var b=document.createElement('button');b.textContent=c;
+  var centre=c===puzzle.center;
+  b.style.cssText='width:64px;height:64px;font-size:26px;border-radius:18px;background:'+
+   (centre?'#f59e0b':'#fffdf4')+';color:#43300a;border:2px solid #e3c878';
+  b.onclick=function(){if(playing){current+=c;draw()}};hive.appendChild(b)})}
+function reset(){puzzle=L.PUZZLES[pIdx%L.PUZZLES.length];pIdx++;
+ outer=puzzle.outer.slice();current='';found=[];score=0;timeLeft=120;playing=true;
+ clearInterval(timer);document.getElementById('msg').textContent='';draw();
+ timer=setInterval(function(){timeLeft--;draw();
+  if(timeLeft<=0){playing=false;clearInterval(timer);
+   if(score>best){best=score;localStorage.setItem('honeycomb-words-best',best);document.getElementById('best').textContent=best}
+   document.getElementById('msg').textContent='Time! Score '+score+' with '+found.length+' words.'}},1000)}
+function enter(){if(!playing||!current)return;var w=current;current='';
+ if(found.indexOf(w)>=0)document.getElementById('msg').textContent='Already found '+w+'.';
+ else if(L.isValid(puzzle,w)){found.push(w);var pts=L.scoreWord(puzzle,w);score+=pts;
+  document.getElementById('msg').textContent='✓ '+w+' +'+pts+(L.isPangram(puzzle,w)?' — PANGRAM!':'')}
+ else document.getElementById('msg').textContent='✕ '+w+' does not count here.';
+ draw()}
+document.getElementById('enter').onclick=enter;
+document.getElementById('del').onclick=function(){current=current.slice(0,-1);draw()};
+document.getElementById('shuffle').onclick=function(){outer.sort(function(){return Math.random()-.5});draw()};
+document.getElementById('newpuzzle').onclick=reset;
+document.addEventListener('keydown',function(e){
+ if(!playing)return;
+ if(e.key==='Enter')enter();
+ else if(e.key==='Backspace'){current=current.slice(0,-1);draw()}
+ else if(/^[a-zA-Z]$/.test(e.key)){current+=e.key.toUpperCase();draw()}});
+reset();</script></body></html>

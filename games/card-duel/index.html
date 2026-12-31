@@ -1,0 +1,49 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Card Duel — Kaviro Games</title><link rel="stylesheet" href="../style.css"><style>
+#card{width:170px;height:238px;margin:6px auto;border-radius:16px;background:#fffdf8;
+border:1px solid #d8d0bf;box-shadow:0 12px 28px rgba(60,50,30,.10);
+display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+#card .rank{font-size:64px;font-weight:700;line-height:1}
+#card .suit{font-size:44px;line-height:1}
+.red{color:#b3543f}.black{color:#20242b}
+.choices{display:flex;gap:10px;justify-content:center;margin-top:16px}
+.choices button{flex:1;max-width:190px;padding:13px}
+</style></head><body><main class="wrap">
+<a class="back" href="../">← All games</a><h1>Card Duel</h1>
+<p class="sub">Will the next card be higher or lower? Build a streak — one wrong call ends the run. Aces are high, equal cards are a push.</p>
+<div class="card"><div id="card"><div class="rank" id="rank">?</div><div class="suit" id="suit"></div></div>
+<div class="hud"><span>Score <b id="score">0</b></span><span>Streak <b id="streak">0</b></span>
+<span>Best <b id="best">0</b></span><span>Cards left <b id="left">51</b></span><span id="msg"></span></div>
+<div class="choices"><button id="higher">Higher ↑</button><button id="lower">Lower ↓</button></div>
+<div class="choices"><button id="restart" class="ghost">New deck</button></div></div></main>
+<script src="logic.js"></script><script>
+let deck,current,score,streak,over,best=+localStorage.getItem('card-duel-best')||0;
+function show(card){const red=card.suit==='♥'||card.suit==='♦';
+const names={11:'J',12:'Q',13:'K',14:'A'};
+document.getElementById('rank').textContent=names[card.rank]||card.rank;
+document.getElementById('suit').textContent=card.suit;
+document.getElementById('card').className=red?'red':'black';
+document.getElementById('score').textContent=score;
+document.getElementById('streak').textContent=streak;
+document.getElementById('best').textContent=best;
+document.getElementById('left').textContent=deck.length}
+function reset(){deck=CardLogic.shuffle(CardLogic.makeDeck());
+current=deck.pop();score=0;streak=0;over=false;
+document.getElementById('msg').textContent='';show(current)}
+function play(choice){if(over||!deck.length)return;
+const next=deck.pop();const result=CardLogic.guess(current,next,choice);
+current=next;
+if(result==='win'){streak++;score+=CardLogic.points(streak);
+document.getElementById('msg').textContent='Right!'}
+else if(result==='push'){document.getElementById('msg').textContent='Equal — push, streak lives'}
+else{over=true;document.getElementById('msg').textContent=
+'Wrong — run over at '+score+'. New deck?';
+if(score>best){best=score;localStorage.setItem('card-duel-best',best)}}
+if(!deck.length&&!over){over=true;
+document.getElementById('msg').textContent='Whole deck cleared — '+score+'!';
+if(score>best){best=score;localStorage.setItem('card-duel-best',best)}}
+show(current)}
+document.getElementById('higher').onclick=()=>play('higher');
+document.getElementById('lower').onclick=()=>play('lower');
+document.getElementById('restart').onclick=reset;reset();
+</script></body></html>

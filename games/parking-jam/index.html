@@ -1,0 +1,67 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Parking Jam — Kaviro Games</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#23272e;color:#f5f7fa;text-align:center}
+main{max-width:480px;margin:0 auto;padding:16px}h1{margin:4px 0;font-size:30px}.sub{opacity:.87;margin:0 0 10px}
+.bar{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px 0}
+.pill{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:6px 14px;font-weight:600}
+button{background:#ffd94d;border:0;border-radius:999px;padding:9px 18px;font-weight:700;cursor:pointer;font-size:15px}
+#board{position:relative;width:min(92vw,420px);height:min(92vw,420px);margin:0 auto;background:#31363f;
+ border:6px solid #454c58;border-radius:16px;box-shadow:0 14px 40px rgba(0,0,0,.5);
+ background-image:linear-gradient(rgba(255,255,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.07) 1px,transparent 1px);
+ background-size:calc(100%/6) calc(100%/6)}
+#exit{position:absolute;right:-6px;top:calc(100%/6*2);height:calc(100%/6);width:10px;background:#37d67a;border-radius:4px}
+.car{position:absolute;border-radius:12px;cursor:pointer;border:3px solid rgba(0,0,0,.35);
+ box-shadow:inset 0 -8px 0 rgba(0,0,0,.22),0 4px 10px rgba(0,0,0,.4);transition:left .15s,top .15s;
+ display:flex;align-items:center;justify-content:center;font-size:22px}
+.car.sel{outline:3px solid #fff;outline-offset:2px}
+.pad{display:flex;gap:8px;justify-content:center;margin:14px 0}
+.pad button{width:58px;height:50px;font-size:20px;background:rgba(255,255,255,.14);color:#fff}
+a{color:#ffd94d}.hint{opacity:.85;font-size:14px}
+</style></head><body><main>
+<div>🅿️ KAVIRO STUDIO</div><h1>Parking Jam</h1>
+<p class="sub">Slide the cars, free the red one, drive it out through the green exit.</p>
+<div class="bar"><span class="pill">Level <span id="level">1</span>/3</span>
+<span class="pill">Moves <span id="moves">0</span></span><span class="pill" id="msg">Tap a car</span>
+<button id="restart">↻ Reset level</button></div>
+<div id="board"><div id="exit"></div></div>
+<div class="pad"><button data-d="-1,0">◀</button><button data-d="0,-1">▲</button>
+<button data-d="0,1">▼</button><button data-d="1,0">▶</button></div>
+<p class="hint">Tap a car, then use arrows / keys — or drag it along its lane. Fewer moves = better.</p>
+<p><a href="../">← All Kaviro games</a></p></main>
+<script src="logic.js"></script><script>
+'use strict';var L=window.ParkingJam,board=document.getElementById('board');
+var COLORS=['#e63946','#4dc3ff','#ffd94d','#7dff8a','#c792ff','#ff9f43','#4dd2c2'];
+var level=0,cars,moves,sel=-1,done=false;
+function load(){cars=JSON.parse(JSON.stringify(L.LEVELS[level]));moves=0;sel=-1;done=false;render('Tap a car')}
+function render(msg){document.getElementById('level').textContent=level+1;
+ document.getElementById('moves').textContent=moves;
+ if(msg)document.getElementById('msg').textContent=msg;
+ board.querySelectorAll('.car').forEach(function(e){e.remove()});
+ cars.forEach(function(car,i){var d=document.createElement('div');d.className='car'+(i===sel?' sel':'');
+  var u=100/6;d.style.left='calc('+(car.x*u)+'% + 4px)';d.style.top='calc('+(car.y*u)+'% + 4px)';
+  d.style.width='calc('+((car.dir==='h'?car.len:1)*u)+'% - 8px)';
+  d.style.height='calc('+((car.dir==='v'?car.len:1)*u)+'% - 8px)';
+  d.style.background=car.hero?'linear-gradient(135deg,#ff5d5d,#c81e2b)':COLORS[i%COLORS.length];
+  d.textContent=car.hero?'🚗':(car.dir==='h'?'🚙':'🚐');
+  d.addEventListener('pointerdown',function(e){sel=i;render();dragStart={x:e.clientX,y:e.clientY,i:i}});
+  board.appendChild(d)})}
+function tryMove(dx,dy){if(done||sel<0)return;var m=L.move(cars,sel,dx,dy);
+ if(!m){render('Blocked!');return}cars=m;moves++;
+ if(L.solved(cars)){done=true;
+  render(level<2?'🎉 Out in '+moves+' moves! Next level…':'🏆 All levels cleared in '+moves+' moves!');
+  if(level<2)setTimeout(function(){level++;load()},1400)}
+ else render()}
+var dragStart=null;
+document.addEventListener('pointerup',function(e){if(!dragStart)return;
+ var dx=e.clientX-dragStart.x,dy=e.clientY-dragStart.y;dragStart=null;
+ if(Math.max(Math.abs(dx),Math.abs(dy))<24)return;
+ var car=cars[sel];
+ if(car.dir==='h')tryMove(dx>0?1:-1,0);else tryMove(0,dy>0?1:-1)});
+document.querySelectorAll('.pad button').forEach(function(b){
+ b.onclick=function(){var d=b.dataset.d.split(',').map(Number);tryMove(d[0],d[1])}});
+document.addEventListener('keydown',function(e){var m={ArrowUp:[0,-1],ArrowDown:[0,1],
+ ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];if(m){e.preventDefault();tryMove(m[0],m[1])}});
+document.getElementById('restart').onclick=load;load();
+</script></body></html>

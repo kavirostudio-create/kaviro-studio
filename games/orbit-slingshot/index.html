@@ -1,0 +1,37 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Orbit Slingshot — Kaviro Games</title><link rel="stylesheet" href="../style.css"></head><body><main class="wrap">
+<a class="back" href="../">← All games</a><h1>Orbit Slingshot</h1>
+<p class="sub">Drag from the probe to aim, release to launch. Bend around the planet's gravity and reach the gold target.</p>
+<div class="card"><canvas id="c" width="800" height="450"></canvas>
+<div class="hud"><span>Shots <b id="shots">0</b></span><span id="msg">Drag to aim</span></div>
+<button class="ghost" id="reset">New target</button></div></main>
+<script src="logic.js"></script><script>
+const cv=document.getElementById('c'),x=cv.getContext('2d');
+const planet={x:400,y:225,r:34,mu:900000};let probe,target,aim=null,shots=0,flying=false,trail=[];
+function newTarget(){target={x:620+Math.random()*120,y:70+Math.random()*310};probe={x:90,y:225,vx:0,vy:0};flying=false;trail=[];draw()}
+function draw(){x.fillStyle='#20242b';x.fillRect(0,0,800,450);
+x.fillStyle='#3a4150';for(let i=0;i<70;i++){x.fillRect((i*137)%800,(i*89)%450,2,2)}
+x.strokeStyle='rgba(255,255,255,.25)';x.beginPath();trail.forEach((p,i)=>i?x.lineTo(p.x,p.y):x.moveTo(p.x,p.y));x.stroke();
+x.fillStyle='#7d9b76';x.beginPath();x.arc(planet.x,planet.y,planet.r,0,7);x.fill();
+x.fillStyle='#5f7a59';x.beginPath();x.arc(planet.x-10,planet.y-8,12,0,7);x.fill();
+x.strokeStyle='#c9a227';x.lineWidth=3;x.beginPath();x.arc(target.x,target.y,16,0,7);x.stroke();
+x.fillStyle='#c9a227';x.beginPath();x.arc(target.x,target.y,5,0,7);x.fill();
+x.fillStyle='#fffdf8';x.beginPath();x.arc(probe.x,probe.y,7,0,7);x.fill();
+if(aim){x.strokeStyle='#d9d2c2';x.setLineDash([5,5]);x.beginPath();x.moveTo(probe.x,probe.y);
+x.lineTo(probe.x+(probe.x-aim.x),probe.y+(probe.y-aim.y));x.stroke();x.setLineDash([])}}
+function pos(e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*800/r.width,y:(e.clientY-r.top)*450/r.height}}
+cv.addEventListener('pointerdown',e=>{if(!flying)aim=pos(e)});
+cv.addEventListener('pointermove',e=>{if(aim){aim=pos(e);draw()}});
+cv.addEventListener('pointerup',()=>{if(!aim)return;probe.vx=(probe.x-aim.x)*2.2;probe.vy=(probe.y-aim.y)*2.2;
+aim=null;flying=true;shots++;document.getElementById('shots').textContent=shots;
+document.getElementById('msg').textContent='Flying…';requestAnimationFrame(loop)});
+function loop(){if(!flying)return;for(let i=0;i<3;i++){probe=OrbitLogic.step(probe,planet,1/180);
+trail.push({x:probe.x,y:probe.y});if(trail.length>400)trail.shift()}
+draw();
+if(OrbitLogic.hit(probe,target,20)){flying=false;document.getElementById('msg').textContent='Target reached in '+shots+' shot(s) 🎉';return}
+if(Math.hypot(probe.x-planet.x,probe.y-planet.y)<planet.r+6){flying=false;document.getElementById('msg').textContent='Crashed into the planet. Drag to retry.';probe={x:90,y:225,vx:0,vy:0};trail=[];draw();return}
+if(probe.x<-60||probe.x>860||probe.y<-60||probe.y>510){flying=false;document.getElementById('msg').textContent='Lost in space. Drag to retry.';probe={x:90,y:225,vx:0,vy:0};trail=[];draw();return}
+requestAnimationFrame(loop)}
+document.getElementById('reset').onclick=()=>{shots=0;document.getElementById('shots').textContent=0;newTarget()};
+newTarget();
+</script></body></html>

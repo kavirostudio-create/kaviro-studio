@@ -1,0 +1,31 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lantern Grid — Kaviro Games</title><link rel="stylesheet" href="../style.css"><style>
+body{background:radial-gradient(900px 600px at 50% -10%,#2b2417,#14100a);color:#f3e7c8}
+.sub,.hud{color:#c9b98f}.hud b{color:#fff3d6}.back{color:#e8c96a}
+.card{background:linear-gradient(160deg,#241c11,#171208);border-color:#5a4a28;box-shadow:0 30px 60px rgba(0,0,0,.5)}
+.board{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;max-width:440px;margin:0 auto}
+.cell{aspect-ratio:1;border-radius:14px;cursor:pointer;border:1px solid #6b5836;
+background:radial-gradient(circle at 35% 30%,#3a3122,#211a10);box-shadow:inset 0 2px 8px rgba(0,0,0,.7)}
+.cell.on{background:radial-gradient(circle at 38% 32%,#fff6d8,#f2c94c 55%,#b97e14);
+box-shadow:0 0 26px rgba(242,201,76,.75),inset 0 -6px 12px rgba(140,90,0,.5)}
+button{background:linear-gradient(180deg,#8a6a24,#5f470f);color:#fff3d6;border-color:#3a2c08}</style></head><body><main class="wrap">
+<a class="back" href="../">← All games</a><h1>Lantern Grid</h1>
+<p class="sub">Tap a lantern to toggle it and its neighbours. Turn every light out.</p>
+<div class="card"><div class="board" id="board"></div>
+<div class="hud"><span>Moves <b id="moves">0</b></span><span>Lit <b id="lit">0</b></span>
+<span>Best <b id="best">0</b></span><span id="msg"></span></div>
+<button id="restart">New grid</button></div></main>
+<script src="logic.js"></script><script>
+let board,moves,start,done;let best=+localStorage.getItem('grid-best')||0;
+const $=id=>document.getElementById(id);
+function render(){const b=$('board');b.innerHTML='';
+ board.forEach((row,r)=>row.forEach((v,c)=>{const d=document.createElement('div');
+  d.className='cell'+(v?' on':'');d.onclick=()=>tap(r,c);b.appendChild(d)}));
+ $('moves').textContent=moves;$('lit').textContent=GridLogic.lit(board);$('best').textContent=best}
+function tap(r,c){if(done)return;board=GridLogic.press(board,r,c);moves++;
+ if(GridLogic.won(board)){done=true;const s=GridLogic.score(moves,Math.round((Date.now()-start)/1000));
+  $('msg').textContent='All dark in '+moves+' moves — '+s+' points';
+  if(s>best){best=s;localStorage.setItem('grid-best',best)}}render()}
+function reset(){board=GridLogic.make();moves=0;done=false;start=Date.now();$('msg').textContent='';render()}
+$('restart').onclick=reset;reset();
+</script></body></html>

@@ -1,0 +1,80 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Platinum Pinball — Kaviro Games</title><link rel="stylesheet" href="../style.css"><style>
+body{background:radial-gradient(900px 600px at 50% -10%,#2b2f4a,#0a0b16);color:#eef0ff}
+.sub,.hud{color:#b9bde0}.hud b{color:#fff}.back{color:#a8b4ff}
+.card{background:linear-gradient(180deg,#171a30,#0c0e1e);border-color:#3d4470;box-shadow:0 30px 60px rgba(0,0,0,.65);text-align:center}
+canvas{background:radial-gradient(420px 520px at 50% 20%,#232847,#101228);max-width:400px;margin:0 auto}
+button.main{background:linear-gradient(180deg,#e8ecff,#9aa6e8);color:#141736;border-color:#3d4470;font-weight:700}
+.flip{display:flex;gap:14px;justify-content:center;margin-top:12px}
+.flip button{flex:1;max-width:180px;padding:16px;font-size:17px;touch-action:none;user-select:none;-webkit-user-select:none}
+</style></head><body><main class="wrap">
+<a class="back" href="../">← All games</a><h1>Platinum Pinball</h1>
+<p class="sub">Three platinum balls, five jewel bumpers, two flippers. Launch, keep the ball alive, and ring the bumpers — the big centre jewel pays 250. Keys: ← → or A/D, space to launch.</p>
+<div class="card"><canvas id="cv" width="360" height="520"></canvas>
+<div class="hud" style="justify-content:center"><span>Score <b id="score">0</b></span>
+<span>Balls <b id="balls">3</b></span><span id="msg">Press Launch.</span></div>
+<button id="launch" class="main">Launch ball</button>
+<div class="flip"><button id="fl">◀ Left flipper</button><button id="fr">Right flipper ▶</button></div>
+</div></main>
+<script src="logic.js"></script><script>
+const L=PinballLogic,$=id=>document.getElementById(id),ctx=$('cv').getContext('2d');
+let s=L.make(),best=+localStorage.getItem('pinball-best')||0;
+function draw(){
+ ctx.clearRect(0,0,360,520);
+ ctx.strokeStyle='rgba(168,180,255,.35)';ctx.lineWidth=3;
+ ctx.strokeRect(4,4,352,512);
+ ctx.beginPath();ctx.moveTo(326,120);ctx.lineTo(326,430);ctx.stroke(); // launch lane
+ const cols=['#ff8f97','#8fc2ff','#ffd166','#7fe3ae','#e0a8ff'];
+ L.BUMPERS.forEach((b,i)=>{
+  const g=ctx.createRadialGradient(b.x-b.r*.35,b.y-b.r*.35,2,b.x,b.y,b.r);
+  g.addColorStop(0,'#ffffff');g.addColorStop(.45,cols[i]);g.addColorStop(1,'#232847');
+  ctx.fillStyle=g;ctx.beginPath();ctx.arc(b.x,b.y,b.r+(s.flash===i?4:0),0,7);ctx.fill();
+  ctx.strokeStyle=s.flash===i?'#fff':'rgba(255,255,255,.5)';ctx.lineWidth=2.5;ctx.stroke();
+  ctx.fillStyle='#141736';ctx.font='bold 13px system-ui';ctx.textAlign='center';
+  ctx.fillText(b.pts,b.x,b.y+4);});
+ // flippers
+ const flipper=(cx,active,dir)=>{ctx.save();ctx.translate(cx,472);
+  ctx.rotate(dir*(active?-0.55:0.42));
+  const g=ctx.createLinearGradient(0,-8,0,8);
+  g.addColorStop(0,'#ffffff');g.addColorStop(1,'#8a94c8');
+  ctx.fillStyle=g;ctx.beginPath();ctx.roundRect(dir>0?-46:0,-8,46,16,8);ctx.fill();
+  ctx.restore();};
+ flipper(140,s.flipL,1);flipper(200,s.flipR,-1);
+ // drain markers
+ ctx.fillStyle='rgba(255,120,130,.8)';ctx.font='12px system-ui';ctx.textAlign='center';
+ ctx.fillText('▼ drain ▼',170,512);
+ // ball
+ const g=ctx.createRadialGradient(s.x-3,s.y-3,1,s.x,s.y,s.r);
+ g.addColorStop(0,'#ffffff');g.addColorStop(.55,'#cfd6f2');g.addColorStop(1,'#6b74a8');
+ ctx.fillStyle=g;ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,7);ctx.fill();
+ $('score').textContent=s.score;$('balls').textContent=s.balls;
+}
+let last=performance.now();
+function frame(now){const dt=Math.min(0.033,(now-last)/1000);last=now;
+ const wasLaunched=s.launched,before=s.balls;
+ // substep for stable physics
+ for(let i=0;i<3;i++)L.step(s,dt/3);
+ if(wasLaunched&&!s.launched){
+  if(L.over(s)){$('msg').textContent=L.rating(s)+' Final: '+s.score+(best?' · Best '+best:'');
+   if(s.score>best){best=s.score;localStorage.setItem('pinball-best',best);}
+   $('launch').textContent='Play again';}
+  else $('msg').textContent='Ball drained. Launch the next!';}
+ draw();requestAnimationFrame(frame);}
+function launch(){if(L.over(s)){s=L.make();$('launch').textContent='Launch ball';}
+ if(L.launch(s,0.55+Math.random()*0.45))$('msg').textContent='Keep it alive!';}
+$('launch').onclick=launch;
+const bind=(id,key)=>{const el=$(id);
+ const on=e=>{e.preventDefault();s[key]=true;};
+ const off=e=>{e.preventDefault();s[key]=false;};
+ el.addEventListener('pointerdown',on);el.addEventListener('pointerup',off);
+ el.addEventListener('pointerleave',off);el.addEventListener('pointercancel',off);};
+bind('fl','flipL');bind('fr','flipR');
+addEventListener('keydown',e=>{
+ if(e.key==='ArrowLeft'||e.key==='a')s.flipL=true;
+ if(e.key==='ArrowRight'||e.key==='d')s.flipR=true;
+ if(e.key===' '){e.preventDefault();launch();}});
+addEventListener('keyup',e=>{
+ if(e.key==='ArrowLeft'||e.key==='a')s.flipL=false;
+ if(e.key==='ArrowRight'||e.key==='d')s.flipR=false;});
+draw();requestAnimationFrame(frame);
+</script></body></html>

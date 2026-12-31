@@ -1,0 +1,46 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ledger Lines — Kaviro Games</title><style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#f7f0dc;color:#3a2f16;text-align:center}
+main{max-width:760px;margin:0 auto;padding:16px}h1{margin:4px 0;font-size:32px}.sub{opacity:.88;margin:0 0 10px;line-height:1.45}
+.bar{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px 0}
+.pill{background:rgba(127,127,127,.16);border:1px solid rgba(127,127,127,.4);border-radius:999px;padding:6px 14px;font-weight:700}
+button{background:#92600a;color:#fff;border:0;border-radius:999px;padding:9px 18px;font-weight:800;cursor:pointer;font:inherit}
+button.ghost{background:transparent;color:#3a2f16;border:1px solid #3a2f16}button:active{transform:translateY(1px)}
+canvas{border-radius:18px;box-shadow:0 14px 44px rgba(0,0,0,.35);max-width:100%;touch-action:none}
+a{color:#92600a}.hint{opacity:.85;font-size:14px;line-height:1.5}#msg{font-weight:800;min-height:24px}
+</style></head><body><main><div>◆ KAVIRO STUDIO</div><h1>Ledger Lines</h1><p class="sub">Trace a path through neighbouring cells that adds up exactly to the target. The ledger must balance.</p>
+<div class="bar"><span class="pill">Target <b id="target">0</b></span><span class="pill">Your sum <b id="sum">0</b></span>
+<span class="pill">Score <span id="score">0</span></span><span class="pill">Time <span id="time">90</span></span>
+<span class="pill">Best <span id="best">0</span></span></div>
+<div id="board" style="display:grid;grid-template-columns:repeat(4,76px);gap:10px;justify-content:center;padding:12px 0"></div>
+<div class="bar"><button class="ghost" id="clear">Clear path</button><button id="submit">Balance it ✓</button><button class="ghost" id="restart">↻ New ledger</button></div><div id="msg"></div><p class="hint" id="hint"></p><p><a href="../">← All Kaviro games</a></p></main>
+<script src="logic.js"></script><script>'use strict';var L=window.LedgerLines,round,path,score,timeLeft,timer,playing;
+var best=+localStorage.getItem('ledger-lines-best')||0;document.getElementById('best').textContent=best;
+document.getElementById('hint').textContent='Tap cells to build a path — each next cell must touch the last. Tap the last cell again to undo it. Longer paths score more.';
+function newRound(){round=L.makeRound(Math.random);path=[];draw('')}
+function draw(msg){document.getElementById('target').textContent=round.target;
+ document.getElementById('sum').textContent=L.pathSum(round.grid,path);
+ document.getElementById('score').textContent=score;document.getElementById('time').textContent=Math.max(0,timeLeft);
+ var b=document.getElementById('board');b.innerHTML='';
+ round.grid.forEach(function(n,i){var d=document.createElement('button');
+  var inPath=path.indexOf(i)>=0;
+  d.textContent=n;d.style.cssText='height:76px;font-size:28px;border-radius:16px;background:'+
+   (inPath?'#92600a':'#fffdf4')+';color:'+(inPath?'#fff':'#3a2f16')+';border:2px solid #d8c690';
+  d.onclick=function(){tap(i)};b.appendChild(d)});
+ if(msg!==undefined)document.getElementById('msg').textContent=msg}
+function tap(i){if(!playing)return;
+ if(path.length&&path[path.length-1]===i){path.pop();draw('');return}
+ if(L.canExtend(path,i)){path.push(i);draw('')}
+ else draw('Cells must touch the end of your path.')}
+function submit(){if(!playing)return;var s=L.pathSum(round.grid,path);
+ if(s===round.target&&path.length>=3){var pts=L.scoreFor(path.length,timeLeft);score+=pts;
+  draw('✓ Balanced! +'+pts);setTimeout(function(){if(playing)newRound()},700)}
+ else draw('Sum is '+s+', target is '+round.target+(path.length<3?' (use at least 3 cells)':'')+'.')}
+function reset(){score=0;timeLeft=90;playing=true;clearInterval(timer);newRound();
+ timer=setInterval(function(){timeLeft--;draw();
+  if(timeLeft<=0){playing=false;clearInterval(timer);
+   if(score>best){best=score;localStorage.setItem('ledger-lines-best',best);document.getElementById('best').textContent=best}
+   draw('Ledger closed. Final score '+score+'.')}},1000)}
+document.getElementById('clear').onclick=function(){path=[];draw('')};
+document.getElementById('submit').onclick=submit;
+document.getElementById('restart').onclick=reset;reset();</script></body></html>

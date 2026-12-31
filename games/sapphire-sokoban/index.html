@@ -1,0 +1,71 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sapphire Sokoban — Kaviro Games</title><link rel="stylesheet" href="../style.css"><style>
+body{background:radial-gradient(900px 600px at 50% -10%,#0e2a5c,#030b1d);color:#eaf2ff}
+.sub,.hud{color:#a9c2e8}.hud b{color:#fff}.back{color:#8ab6ff}
+.card{background:linear-gradient(180deg,#0a1e42,#050f24);border-color:#1e447a;box-shadow:0 30px 60px rgba(0,0,0,.6)}
+#board{display:grid;gap:5px;max-width:440px;margin:8px auto}
+.cell{aspect-ratio:1;border-radius:10px;display:flex;align-items:center;justify-content:center;
+ font-size:clamp(18px,5.5vw,30px);background:linear-gradient(145deg,#16305c,#0d2147);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
+.cell.wall{background:linear-gradient(145deg,#3d5a8a,#1a2f52);
+ box-shadow:inset 0 3px 0 rgba(255,255,255,.3),0 5px 10px rgba(0,0,0,.4)}
+.cell.target{box-shadow:inset 0 0 0 3px #f0d48a,inset 0 0 18px rgba(240,212,138,.35)}
+.cell.crate{background:radial-gradient(circle at 35% 28%,#bcd6ff,#2f6fe4 58%,#123a7d);color:#eaf2ff;
+ box-shadow:0 7px 14px rgba(0,0,0,.5),inset 0 -6px 10px rgba(3,11,29,.55)}
+.cell.crate.done{background:radial-gradient(circle at 35% 28%,#fff7d6,#f0d48a 58%,#b8860b);color:#3a2a05}
+.cell.player{background:radial-gradient(circle at 35% 28%,#fff,#ffd9a0 55%,#e09a2b);color:#3a2a05;
+ box-shadow:0 7px 14px rgba(0,0,0,.5),0 0 16px rgba(240,212,138,.45)}
+.pad{display:grid;grid-template-columns:repeat(3,56px);gap:6px;justify-content:center;margin:12px auto 4px}
+.pad button{height:48px;font-size:20px;padding:0}
+button.main{background:linear-gradient(180deg,#8ab6ff,#2f6fe4);color:#04122e;border-color:#123a7d;font-weight:700}
+</style></head><body><main class="wrap">
+<a class="back" href="../">← All games</a><h1>Sapphire Sokoban</h1>
+<p class="sub">Push every sapphire crate onto a gold seal. You can push, never pull — one careless shove into a corner ends the level. Arrow keys, WASD or the pad. Three warehouses.</p>
+<div class="card"><div id="board"></div>
+<div class="hud"><span>Level <b id="level">1</b> / 3</span><span>Moves <b id="moves">0</b></span>
+<span>Pushes <b id="pushes">0</b></span><span id="msg">Push the crates onto the gold seals.</span></div>
+<div class="pad"><span></span><button data-d="up">↑</button><span></span>
+<button data-d="left">←</button><button data-d="down">↓</button><button data-d="right">→</button></div>
+<button id="restart" class="main">Restart level</button>
+<button id="undo" class="ghost" style="color:#a9c2e8;border-color:#1e447a">Undo</button>
+<button id="hint" class="ghost" style="color:#a9c2e8;border-color:#1e447a">Hint</button></div></main>
+<script src="logic.js"></script><script>
+const L=SokobanLogic,$=id=>document.getElementById(id);
+let level=0,s,history=[];
+function load(i){level=i;s=L.parse(L.LEVELS[i]);history=[];
+ $('msg').textContent='Push the crates onto the gold seals.';render()}
+function render(){
+ $('board').style.gridTemplateColumns='repeat('+s.w+',1fr)';
+ let html='';
+ for(let r=0;r<s.h;r++)for(let c=0;c<s.w;c++){
+  const k=r+','+c,crate=s.crates.some(([cr,cc])=>cr===r&&cc===c);
+  const player=s.player[0]===r&&s.player[1]===c;
+  let cls='cell',ch='';
+  if(s.walls.has(k))cls+=' wall';
+  else if(crate){cls+=' crate'+(s.targets.has(k)?' done':'');ch='◆'}
+  else if(player){cls+=' player';ch='♟'}
+  else if(s.targets.has(k)){cls+=' target';ch='✦'}
+  html+='<div class="'+cls+'">'+ch+'</div>'}
+ $('board').innerHTML=html;
+ $('level').textContent=level+1;$('moves').textContent=s.moves;$('pushes').textContent=s.pushes;
+ if(L.won(s))$('msg').textContent=level<2?
+  'Warehouse cleared in '+s.moves+' moves! Next one loading…':
+  'All three warehouses cleared. Sapphire master!'}
+function go(dir){
+ if(L.won(s))return;
+ const snap=JSON.stringify({crates:s.crates,player:s.player,moves:s.moves,pushes:s.pushes});
+ if(L.move(s,dir)){history.push(snap);$('msg').textContent='';render();
+  if(L.won(s)&&level<2)setTimeout(()=>load(level+1),1400)}}
+const KEYS={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',
+ w:'up',s:'down',a:'left',d:'right'};
+addEventListener('keydown',e=>{const d=KEYS[e.key];
+ if(d){e.preventDefault();go(d)}});
+document.querySelectorAll('.pad button').forEach(b=>b.onclick=()=>go(b.dataset.d));
+$('restart').onclick=()=>load(level);
+$('undo').onclick=()=>{if(history.length){Object.assign(s,JSON.parse(history.pop()));
+ $('msg').textContent='';render()}};
+$('hint').onclick=()=>{const sol=L.solve(s);
+ $('msg').textContent=sol&&sol.length?'Hint: move '+sol[0]+'.':
+  'No way out from here — undo or restart.'};
+load(0);
+</script></body></html>
