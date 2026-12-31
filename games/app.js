@@ -212,6 +212,39 @@
     }
   });
 
+  // Store the view in this entry only. Direct visits to All games stay clean.
+  function rememberView() {
+    var view = {query:search.value, category:activeCategory, saved:favouritesOnly};
+    try {
+      history.replaceState(Object.assign({},history.state,{arcadeView:view}), "");
+    } catch (e) { /* Navigation still works when state changes are disabled. */ }
+  }
+  function restoreView() {
+    var view = history.state && history.state.arcadeView;
+    if (view) {
+      search.value = typeof view.query === "string" ? view.query : "";
+      activeCategory = games.some(function(g){return g.category === view.category;})
+        ? view.category : "All";
+      favouritesOnly = view.saved === true;
+    } else {
+      search.value = "";
+      activeCategory = "All";
+      favouritesOnly = false;
+    }
+    favourites = loadFavourites();
+    refresh();
+  }
+  document.addEventListener("click", function(event) {
+    if (event.target.closest(".card-link, #surprise")) rememberView();
+  }, true);
+  // A browser can repopulate form controls after pageshow. Resync the
+  // select, chips, result count and cards together on a history return.
+  window.addEventListener("pageshow", function(event) {
+    var nav = performance.getEntriesByType("navigation")[0];
+    if (event.persisted || (nav && nav.type === "back_forward")) {
+      setTimeout(restoreView, 0);
+    }
+  });
   renderCategories();
-  refresh();
+  restoreView();
 })();

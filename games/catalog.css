@@ -127,3 +127,14 @@ footer a{color:var(--gold);font-weight:700}
   #games{padding-top:8px}
   #games .section-head{display:none}
 }
+
+/* Keep the widest genre name and favourites visible at 320px. */
+@media(max-width:440px){
+  .controls{grid-template-columns:minmax(0,1fr)}
+  .category-select select{padding-inline:10px 24px}
+  .favourite-toggle{justify-self:stretch}
+  .hero .kicker,#games>.section-head .kicker{display:none}
+  .hero h1 br,.hero h1 em{display:none}
+  .hero{padding-top:16px;padding-bottom:8px}
+  #games{padding-top:15px}
+}

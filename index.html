@@ -139,7 +139,7 @@
     .work-card{display:flex;flex-direction:column;overflow:hidden;border:1px solid var(--line);border-radius:var(--radius);background:var(--paper);text-decoration:none;box-shadow:0 10px 34px rgba(54,43,18,.06);transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease}
     .work-card:hover{transform:translateY(-5px);border-color:#c8b47f;box-shadow:0 22px 52px rgba(54,43,18,.13)}
     .card-media{position:relative;aspect-ratio:16/10;overflow:hidden;background:var(--dark)}
-    .card-media img{width:100%;height:100%;object-fit:cover;transition:transform .45s ease}
+    .card-media picture{display:contents}.card-media img{width:100%;height:100%;object-fit:cover;transition:transform .45s ease}
     .work-card:hover .card-media img{transform:scale(1.035)}
     .status-inline{display:inline-block;margin-left:8px;padding:3px 9px;border:1px solid #c8b47f;border-radius:999px;background:#fff8e8;color:var(--gold);font-size:10px;font-weight:850;letter-spacing:.09em;text-transform:uppercase;vertical-align:2px;white-space:nowrap}
     .card-body{display:flex;flex:1;flex-direction:column;padding:24px}
@@ -288,6 +288,30 @@
       html{scroll-behavior:auto}
       *,*::before,*::after{transition:none!important;animation:none!important}
     }
+
+    @media (min-width:761px) and (max-width:1020px){
+      .studio-card{grid-template-columns:minmax(0,1fr);gap:18px}
+      .studio-card img{width:168px}
+    }
+    /* Screenshots are wider than the 16:10 work tile. Keep all UI text. */
+    .card-media img[src$="/second-shift.jpg"]{object-fit:contain}
+    .work-card:hover img[src$="/second-shift.jpg"]{transform:none}
+    .card-body .card-tag{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin:0 0 9px;font-size:11px;color:var(--gold)}
+    .card-tag .status-inline{margin:0}
+    @media (max-width:480px){
+      .hero-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:stretch}
+      .hero-actions .btn{font-size:13px;text-align:center;padding:6px 5px}
+      .hero-actions .btn-secondary span{display:none}
+      .demo-panel:not(.is-solved) .demo-actions{display:none}
+      .demo-foot{min-height:67px}
+    }
+    @media (max-width:480px) and (max-height:640px){
+      .hero{padding-top:10px}
+      .hero-grid{gap:8px}
+      .hero-copy .eyebrow{margin-bottom:2px}
+      .demo-head{padding-block:8px}
+      .demo-foot{min-height:61px;padding-block:9px}
+    }
   </style>
 </head>
 <body>
@@ -322,7 +346,7 @@
           <p class="lede">Branded mini-games from <strong>€290</strong>, AI prototypes from <strong>€590</strong> and websites from <strong>€490</strong>. <a href="#services">View services <span aria-hidden="true">→</span></a></p>
           <div class="hero-actions">
             <a class="btn btn-primary" href="mailto:info@kavirostudio.com?subject=Project%20enquiry%20-%20Kaviro%20Studio&amp;body=Hello%20Kaviro%20Studio%2C%0A%0AGoal%3A%0APlatform%3A%0ATimeline%3A%0ABudget%20range%3A%0A%0AWhat%20would%20success%20look%20like%3F%0A">Discuss a project</a>
-            <a class="btn btn-secondary" href="https://kavirostudio.com/games/">Explore the arcade <span aria-hidden="true">→</span></a>
+            <a class="btn btn-secondary" href="https://kavirostudio.com/games/">Explore arcade <span aria-hidden="true">→</span></a>
           </div>
           <ul class="proof-line" aria-label="Studio proof points">
             <li>85 playable games</li>
@@ -390,7 +414,7 @@
 
         <div class="work-grid">
           <a class="work-card" href="https://prism-drift-captq.sprites.app">
-            <div class="card-media"><img src="assets/prism-drift.jpg" width="960" height="540" loading="lazy" alt="Prism Drift artwork with a beam passing through red and green prisms"></div>
+            <div class="card-media"><picture><source media="(max-width:640px)" srcset="assets/prism-drift-640.webp" type="image/webp"><img src="assets/prism-drift.jpg" width="960" height="540" loading="lazy" alt="Prism Drift artwork with a beam passing through red and green prisms"></picture></div>
             <div class="card-body">
               <p class="card-tag">Puzzle game<span class="status-inline">Live game</span></p>
               <h3>Prism Drift</h3>
@@ -401,7 +425,7 @@
           </a>
 
           <a class="work-card" href="https://second-shift-captq.sprites.app">
-            <div class="card-media"><img src="assets/second-shift.jpg" width="960" height="465" loading="lazy" alt="Second Shift interface showing an approval queue and honest zero-euro scoreboard"></div>
+            <div class="card-media"><picture><source media="(max-width:640px)" srcset="assets/second-shift-640.webp" type="image/webp"><img src="assets/second-shift.jpg" width="960" height="465" loading="lazy" alt="Second Shift interface showing an approval queue and honest zero-euro scoreboard"></picture></div>
             <div class="card-body">
               <p class="card-tag">AI agent tool<span class="status-inline">Live demo</span></p>
               <h3>Second Shift</h3>
@@ -412,7 +436,7 @@
           </a>
 
           <a class="work-card" href="https://kavirostudio-create.github.io/prism-arena-3d/">
-            <div class="card-media"><img src="assets/prism-arena-3d.jpg" width="680" height="425" loading="lazy" alt="Floating crystal from Prism Arena 3D"></div>
+            <div class="card-media"><picture><source media="(max-width:640px)" srcset="assets/prism-arena-3d-640.webp" type="image/webp"><img src="assets/prism-arena-3d.jpg" width="680" height="425" loading="lazy" alt="Floating crystal from Prism Arena 3D"></picture></div>
             <div class="card-body">
               <p class="card-tag">3D browser game<span class="status-inline">Live game</span></p>
               <h3>Prism Arena 3D</h3>
@@ -423,7 +447,7 @@
           </a>
 
           <a class="work-card" href="https://next-set-coach-captq.sprites.app">
-            <div class="card-media"><img src="assets/next-set-coach.jpg" width="960" height="600" loading="lazy" alt="Next Set Coach report with training decisions and evidence"></div>
+            <div class="card-media"><picture><source media="(max-width:640px)" srcset="assets/next-set-coach-640.webp" type="image/webp"><img src="assets/next-set-coach.jpg" width="960" height="600" loading="lazy" alt="Next Set Coach report with training decisions and evidence"></picture></div>
             <div class="card-body">
               <p class="card-tag">Mobile-first prototype<span class="status-inline">Sample report</span></p>
               <h3>Next Set Coach</h3>
@@ -434,7 +458,7 @@
           </a>
 
           <a class="work-card" href="mailto:info@kavirostudio.com?subject=Kaviro%20Studio%20films%20-%20screening%20request">
-            <div class="card-media"><img src="assets/paper-crane.jpg" width="960" height="540" loading="lazy" alt="Paper crane above miniature rooftops in the short film Paper Crane"></div>
+            <div class="card-media"><picture><source media="(max-width:640px)" srcset="assets/paper-crane-640.webp" type="image/webp"><img src="assets/paper-crane.jpg" width="960" height="540" loading="lazy" alt="Paper crane above miniature rooftops in the short film Paper Crane"></picture></div>
             <div class="card-body">
               <p class="card-tag">Short films · secondary craft<span class="status-inline">Festival submission</span></p>
               <h3>Four short films</h3>
@@ -445,7 +469,7 @@
           </a>
 
           <a class="work-card" href="mailto:info@kavirostudio.com?subject=Interactive%20stories%20-%20preview%20request">
-            <div class="card-media"><img src="assets/stories-lighthouse.jpg" width="960" height="540" loading="lazy" alt="Lighthouse artwork for the interactive story The Ferry Is Calling"></div>
+            <div class="card-media"><picture><source media="(max-width:640px)" srcset="assets/stories-lighthouse-640.webp" type="image/webp"><img src="assets/stories-lighthouse.jpg" width="960" height="540" loading="lazy" alt="Lighthouse artwork for the interactive story The Ferry Is Calling"></picture></div>
             <div class="card-body">
               <p class="card-tag">Interactive fiction · secondary craft<span class="status-inline">Preview on request</span></p>
               <h3>Ten branching stories</h3>
@@ -513,7 +537,7 @@
             <p>A landing, portfolio or product microsite like Kaviro Studio — built around real work people can open, not stock promises.</p>
             <ul><li>One page, up to five sections, in one language</li><li>Mobile-first design, SEO basics and social previews</li><li>One round of revisions</li><li>You provide the texts and photos</li></ul>
             <div class="price"><b>Website pilot from €490</b><span>Scope above · typical pilot 1–2 weeks · domain and hosting are paid separately (we guide the setup) · e-commerce, CMS or ongoing support by separate quote</span></div>
-            <a class="service-link" href="mailto:info@kavirostudio.com?subject=Portfolio%20or%20product%20website%20-%20Kaviro%20Studio&amp;body=Hello%20Kaviro%20Studio%2C%0A%0AGoal%3A%0APlatform%3A%0ATimeline%3A%0ABudget%20range%3A%0A">Request a website quote →</a>
+            <a class="service-link" href="mailto:info@kavirostudio.com?subject=Portfolio%20or%20product%20website%20-%20Kaviro%20Studio&amp;body=Hello%20Kaviro%20Studio%2C%0A%0AGoal%3A%0APlatform%3A%0ATimeline%3A%0ABudget%20range%3A%0ALanguage%3A%0ANumber%20of%20pages%3A%0AWhat%20would%20success%20look%20like%3F%0A">Request a website quote →</a>
           </article>
         </div>
 
